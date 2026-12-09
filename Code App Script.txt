@@ -1,0 +1,77 @@
+/* PharmaFlow : e-mails d'alerte de stock (Google Apps Script) */
+
+// Mot secret : doit être IDENTIQUE à "secret" dans pharmaflow-config.js
+const SECRET = "INVENTAIRE PHARMACIE AVEC DASHBOARD";
+
+// Tous les destinataires : chacun reçoit son propre e-mail à chaque alerte
+const DESTINATAIRES = [
+  { nom: "Bayoudh", email: "bayoudh.1509@gmail.com" },
+  { nom: "nawressdaldoul8", email: "nawressdaldoul8@gmail.com"},
+  { nom: "lassmerauf", email: "lassmerauf@gmail.com"}
+];
+
+const NOM_ENVOYEUR = "PharmaFlow";
+const FUSEAU = "Africa/Tunis";
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.secret !== SECRET) return reponse("refusé");
+
+    if (d.type === "test") {
+      envoyerATous("✅ PharmaFlow : e-mail de test", "E-mail de test", "#2bc59a", [
+        ["Message", "Si vous lisez ceci, les notifications PharmaFlow fonctionnent."],
+        ["Envoyé par", texte(d.par)],
+        ["Date", maintenant()]
+      ]);
+    } else if (d.type === "stock" && (d.niveau === "bas" || d.niveau === "rupture")) {
+      const rupture = d.niveau === "rupture";
+      const titre = rupture ? "Rupture de stock" : "Stock bas";
+      envoyerATous((rupture ? "🔴 " : "⚠️ ") + titre + " : " + texte(d.produit), titre, rupture ? "#dc2626" : "#f59e0b", [
+        ["Produit", texte(d.produit)],
+        ["État", rupture ? "Rupture : 0 boîte en stock" : "Stock bas : " + (Number(d.qty) || 0) + " boîte(s)"],
+        ["Seuil minimum", String(Number(d.seuil) || 0)],
+        ["Zone", texte(d.zone)],
+        ["Date", maintenant()],
+        ["Déclenché par", texte(d.par)],
+        ["Action conseillée", "Réapprovisionner ce médicament"]
+      ]);
+    }
+    return reponse("ok");
+  } catch (err) {
+    return reponse("erreur : " + err);
+  }
+}
+
+function envoyerATous(sujet, titre, couleur, lignes) {
+  DESTINATAIRES.forEach(function (dest) {
+    try {
+      const brut = "Bonjour " + dest.nom + ",\n\n" + titre + "\n\n" +
+        lignes.map(function (l) { return l[0] + " : " + l[1]; }).join("\n") +
+        "\n\nMessage automatique de PharmaFlow.";
+      const tableau = lignes.map(function (l) {
+        return "<tr><td style='padding:6px 16px 6px 0;color:#667'>" + esc(l[0]) + "</td><td style='padding:6px 0'><b>" + esc(l[1]) + "</b></td></tr>";
+      }).join("");
+      const html = "<div style='font-family:Arial,sans-serif;max-width:520px'>" +
+        "<div style='background:" + couleur + ";color:#fff;padding:14px 18px;border-radius:10px 10px 0 0;font-size:18px;font-weight:bold'>" + esc(titre) + "</div>" +
+        "<div style='border:1px solid #ddd;border-top:0;padding:16px 18px;border-radius:0 0 10px 10px'>" +
+        "<p>Bonjour " + esc(dest.nom) + ",</p><table>" + tableau + "</table>" +
+        "<p style='color:#778;font-size:12px'>Message automatique de PharmaFlow.</p></div></div>";
+      MailApp.sendEmail({ to: dest.email, subject: sujet, body: brut, htmlBody: html, name: NOM_ENVOYEUR });
+    } catch (err) {
+      console.error("Échec pour " + dest.email + " : " + err);
+    }
+  });
+}
+
+function texte(v) { return String(v == null ? "" : v).slice(0, 120); }
+function maintenant() { return Utilities.formatDate(new Date(), FUSEAU, "dd/MM/yyyy HH:mm"); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function reponse(t) { return ContentService.createTextOutput(t); }
+
+// À lancer UNE FOIS depuis l'éditeur (bouton Exécuter) pour autoriser l'envoi d'e-mails
+function testerEnvoi() {
+  doPost({ postData: { contents: JSON.stringify({ secret: SECRET, type: "test", par: "l'éditeur Apps Script" }) } });
+}

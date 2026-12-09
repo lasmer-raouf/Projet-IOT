@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaFlow - Tableau de bord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09130f; --panel: #10201a; --panel-2: #142a21; --card: #10201a;
+    --border: #1c3a2d; --track: #20382d;
+    --text: #e7f0eb; --muted: #8ea999; --faint: #5e7a6b;
+    --green: #34d399; --brand: #2bc59a; --amber: #f2ac2c; --red: #f46d6d; --violet: #8f82f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); line-height: 1.45;
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(900px 420px at 82% -100px, rgba(43,197,154,.13), transparent 70%);
+    background-repeat: no-repeat; }
+  button, input, select { font-family: inherit; }
+  strong { font-weight: 800; }
+
+  /* ---------- Écran de connexion + éléments communs ---------- */
+  [hidden] { display: none !important; }
+  .userbox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .who { color: #fff; font-size: 14px; }
+  .btn-dark { font: inherit; font-weight: 700; font-size: 14px; color: #fff; background: #0b1511; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 9px 16px; cursor: pointer; }
+  .btn-dark:hover { background: #12221a; }
+  .btn-dark:focus-visible, .chip:focus-visible, #l-submit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .seg-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  #login { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+    background-color: #0b1511;
+    background-image: linear-gradient(rgba(20,125,95,.80), rgba(6,40,32,.92)), var(--login-bg, none);
+    background-size: cover; background-position: center; }
+  .login-card { width: 100%; max-width: 440px; background: #12221a; border: 1px solid var(--border); border-radius: 20px; padding: 30px 32px 28px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .avatar { display: block; width: 112px; height: 112px; margin: 0 auto 14px; border-radius: 50%; object-fit: cover; border: 4px solid #2bc59a; background: #fff; }
+  .login-card h2 { margin: 0; text-align: center; font-size: 26px; }
+  .login-sub { margin: 6px 0 22px; text-align: center; color: var(--muted); font-size: 14px; }
+  .login-card label { display: block; margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+  .login-card input[type=text], .login-card input[type=password] { width: 100%; font: inherit; color: var(--text); background: #0f1c16; border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; }
+  .login-card input[type=text]:focus, .login-card input[type=password]:focus { outline: 2px solid #e2e8f0; outline-offset: 0; }
+  .showpwd { display: flex; align-items: center; gap: 8px; margin: 12px 0 18px; font-size: 14px; cursor: pointer; }
+  #l-submit { width: 100%; font: inherit; font-size: 16px; font-weight: 700; color: #06281f; background: #2bc59a; border: 0; border-radius: 10px; padding: 14px; cursor: pointer; }
+  #l-submit:hover { background: #3ad4a9; }
+  #l-submit:disabled { opacity: .6; cursor: wait; }
+  .login-err { min-height: 20px; margin: 12px 0 0; color: var(--red); font-size: 14px; text-align: center; }
+  .login-note { margin: 8px 0 0; color: var(--amber); font-size: 13px; text-align: center; }
+  .demo { margin-top: 18px; text-align: center; color: var(--muted); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .chip { font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: #0f1c16; border: 1px solid var(--border); border-radius: 99px; padding: 8px 14px; cursor: pointer; }
+  .chip:hover { border-color: #2bc59a; }
+
+  /* ---------- En-tête ---------- */
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 14px 24px; background: linear-gradient(100deg, #1a8c70, #2bc59a); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: #0d9468; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+  .brand h1 { margin: 0; font-size: 22px; color: #fff; letter-spacing: -.01em; }
+  .brand small { color: rgba(255,255,255,.88); font-size: 12px; }
+  .conn { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: .6; }
+  .conn.online .dot { background: #86efac; opacity: 1; box-shadow: 0 0 8px #86efac; }
+  .conn.demo .dot { background: #fcd34d; opacity: 1; }
+  .conn.offline .dot { background: #fca5a5; opacity: 1; }
+
+  /* ---------- Navigation par onglets ---------- */
+  .nav { position: sticky; top: 0; z-index: 5; background: rgba(9,19,15,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  .nav-in { max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .nav-in::-webkit-scrollbar { display: none; }
+  .tab { font-weight: 700; font-size: 14px; color: var(--muted); background: transparent; border: 0; border-radius: 10px;
+    padding: 10px 15px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+  .tab.on { background: var(--brand); color: #062a20; }
+  .tab:focus-visible, .modepill:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .count { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; text-align: center; }
+  .tab.on .count { background: #062a20; }
+  .spacer { flex: 1; min-width: 12px; }
+  .modepill { font-weight: 800; font-size: 13px; border: 1px solid var(--border); border-radius: 99px; padding: 8px 14px; cursor: pointer; white-space: nowrap; background: transparent; }
+  .modepill.in { color: var(--green); border-color: rgba(52,211,153,.4); }
+  .modepill.out { color: var(--red); border-color: rgba(244,109,109,.45); }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .notice { background: #2a2210; border-left: 4px solid var(--amber); border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
+  .welcome { background: #0f2230; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
+
+  /* ---------- Cartes & indicateurs ---------- */
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .panel + .panel { margin-top: 18px; }
+  .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+  .panel-h h2 { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi { display: flex; gap: 14px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .kpi-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: rgba(43,197,154,.13); flex: none; }
+  .kpi.warn { border-color: rgba(244,109,109,.45); }
+  .kpi.warn .kpi-ic { background: rgba(244,109,109,.16); }
+  .kpi.warn .kpi-value { color: var(--red); }
+  .kpi-title { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpi-value { margin: 2px 0 4px; font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi-desc { margin: 0; font-size: 12px; color: var(--faint); }
+
+  .cols .panel + .panel, .help-grid .panel + .panel { margin-top: 0; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 960px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .stock-item { margin-bottom: 16px; }
+  .stock-info { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 6px; gap: 8px; }
+  .stock-info .qty { font-variant-numeric: tabular-nums; }
+  .stock-info em { color: var(--faint); font-style: normal; font-size: 12px; }
+  .bar { height: 10px; background: var(--track); border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1fae85, var(--green)); transition: width .4s ease; }
+  .bar > div.bas { background: var(--amber); }
+  .bar > div.rupture { background: var(--red); }
+
+  .feed { max-height: 440px; overflow-y: auto; }
+  .row { display: grid; grid-template-columns: 84px 1fr auto; gap: 12px; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .row.new { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: rgba(52,211,153,.18); } to { background: transparent; } }
+  .row time { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .row .what { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .row .what::before { content: ""; width: 14px; height: 3px; background: var(--violet); border-radius: 2px; flex: none; }
+  .row.out .what::before { background: var(--red); }
+  .tag { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--faint); }
+  .empty { color: var(--faint); font-size: 14px; text-align: center; padding: 28px 8px; }
+
+  /* ---------- Pastilles, boutons, champs ---------- */
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .pill.ok, .pill.in { background: rgba(52,211,153,.16); color: var(--green); }
+  .pill.out { background: rgba(244,109,109,.16); color: var(--red); }
+  .pill.adj { background: rgba(143,130,247,.18); color: var(--violet); }
+  .pill.warn { background: rgba(242,172,44,.16); color: var(--amber); }
+  .ctl { font-size: 14px; color: var(--text); background: #0c1914; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .ctl:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .ctl.full { width: 100%; }
+  .btn { font-weight: 800; font-size: 14px; border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; color: #062a20; background: var(--brand); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar .grow { flex: 1; min-width: 180px; }
+
+  /* ---------- Tableaux ---------- */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 700; font-size: 13px; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid rgba(28,58,45,.7); vertical-align: middle; }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+
+  /* ---------- Scan & mouvement ---------- */
+  .scan-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  @media (min-width: 960px) { .scan-grid { grid-template-columns: 1.15fr 1fr; } }
+  .hero { display: flex; align-items: center; gap: 22px; min-height: 170px; }
+  .hero-ring { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; flex: none;
+    background: rgba(43,197,154,.10); border: 2px solid rgba(43,197,154,.35); }
+  .hero.out .hero-ring { background: rgba(244,109,109,.10); border-color: rgba(244,109,109,.45); }
+  .hero.pop .hero-ring { animation: ring 1s ease-out; }
+  @keyframes ring { from { box-shadow: 0 0 0 0 rgba(43,197,154,.55); } to { box-shadow: 0 0 0 26px rgba(43,197,154,0); } }
+  .hero.out.pop .hero-ring { animation-name: ringout; }
+  @keyframes ringout { from { box-shadow: 0 0 0 0 rgba(244,109,109,.55); } to { box-shadow: 0 0 0 26px rgba(244,109,109,0); } }
+  .hero-name { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 4px 0 10px; letter-spacing: -.01em; }
+  .hero-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .seg { display: flex; background: #0c1914; border: 1px solid var(--border); border-radius: 14px; padding: 5px; gap: 5px; }
+  .seg-btn { flex: 1; font-weight: 800; font-size: 15px; color: var(--muted); background: transparent; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; }
+  .seg-btn:hover:not(:disabled) { color: var(--text); }
+  .seg-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .seg-btn.in.on { background: #0f9d76; color: #fff; }
+  .seg-btn.out.on { background: #dc2626; color: #fff; }
+  .mode-help { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .fgrid { display: grid; gap: 12px; grid-template-columns: 1fr 100px 130px; }
+  .lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .form-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+  .mv-msg { font-size: 13px; color: var(--green); }
+  .mv-msg.err { color: var(--red); }
+  .recent { list-style: none; margin: 0; padding: 0; }
+  .recent li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .recent li:last-child { border-bottom: 0; }
+
+  /* ---------- Température ---------- */
+  .kpi.amber { border-color: rgba(242,172,44,.5); }
+  .kpi.amber .kpi-ic { background: rgba(242,172,44,.16); }
+  .kpi.amber .kpi-value { color: var(--amber); }
+  .temp-top { display: flex; align-items: center; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 16px; }
+  .temp-big { font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .temp-big .tv { font-size: 58px; font-variant-numeric: tabular-nums; }
+  .temp-big .tu { font-size: 24px; color: var(--muted); }
+  .temp-big.ok .tv { color: var(--green); }
+  .temp-big.warn .tv, .temp-big.offline .tv, .temp-big.nodata .tv { color: var(--amber); }
+  .temp-big.crit .tv { color: var(--red); }
+  .temp-big.wait .tv { color: var(--faint); }
+  .temp-big.hum .tv { font-size: 40px; }
+  .fgrid2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+  .btn.sm { padding: 6px 12px; font-size: 13px; }
+  .pill.first { margin-left: 6px; }
+  .mode-help.warn { color: var(--amber); }
+  .hero-lot { margin-top: 10px; font-size: 14px; color: var(--muted); max-width: 520px; }
+  .hero-lot.warn { color: var(--amber); }
+  .pill.cold { background: rgba(90,162,242,.16); color: #6fb1f5; }
+  .pill.zone { background: rgba(255,255,255,.07); color: var(--muted); }
+  .zone-prods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .zp { padding: 6px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--panel-2); font-size: 13px; }
+  .zp strong { color: var(--green); margin-left: 4px; }
+  /* ---------- Alarme température ---------- */
+  .btn-dark.sm { padding: 6px 12px; font-size: 13px; }
+  .alarm-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 24px; font-weight: 700; font-size: 14px;
+    background: #3a2a0c; color: var(--amber); border-bottom: 1px solid rgba(242,172,44,.45); }
+  .alarm-bar.crit { background: #7f1d1d; color: #fff; border-bottom-color: #ef4444; animation: barflash 1s steps(2, end) infinite; }
+  @keyframes barflash { 50% { background: #b91c1c; } }
+  .alarm-bar .grow { flex: 1; min-width: 220px; }
+  .topbar.alarm { background: linear-gradient(100deg, #991b1b, #ef4444); }
+  .alarm-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+    background: rgba(70,0,0,.82); backdrop-filter: blur(3px); }
+  .alarm-box { width: 100%; max-width: 660px; background: #1c0c0c; border: 3px solid #ef4444; border-radius: 20px; padding: 26px 28px;
+    animation: alarmglow 1s ease-in-out infinite alternate; }
+  @keyframes alarmglow {
+    from { box-shadow: 0 0 0 4px rgba(239,68,68,.22), 0 20px 60px rgba(239,68,68,.30); }
+    to   { box-shadow: 0 0 0 12px rgba(239,68,68,.38), 0 20px 100px rgba(239,68,68,.70); } }
+  .alarm-head { display: flex; align-items: center; gap: 16px; }
+  .alarm-ic { font-size: 48px; line-height: 1; animation: shake .6s ease-in-out infinite; }
+  @keyframes shake { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .alarm-box h2 { margin: 0; font-size: 22px; letter-spacing: .02em; color: #fecaca; }
+  .alarm-sub { margin: 4px 0 0; color: #fca5a5; font-size: 14px; }
+  .alarm-item { margin-top: 14px; padding: 14px 16px; background: #2b1010; border: 1px solid #7f1d1d; border-radius: 12px; }
+  .alarm-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .alarm-val { font-size: 42px; font-weight: 800; line-height: 1; color: #ff6b6b; font-variant-numeric: tabular-nums; }
+  .alarm-item .sub { margin-top: 6px; color: #e8b4b4; }
+  .alarm-steps { margin: 16px 0 0; padding-left: 22px; color: #f5c2c2; font-size: 14px; }
+  .alarm-steps li { margin-bottom: 6px; }
+  .alarm-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .alarm-btn { font-weight: 800; font-size: 15px; border-radius: 12px; padding: 14px 20px; cursor: pointer; border: 2px solid #ef4444; }
+  .alarm-btn.ghost { background: transparent; color: #fecaca; }
+  .alarm-btn.main { background: #ef4444; color: #fff; flex: 1; min-width: 220px; }
+  .alarm-btn:hover { filter: brightness(1.15); }
+  .alarm-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .alarm-foot { margin: 12px 0 0; font-size: 12px; color: #c98a8a; }
+  .panel.crit { border-color: #ef4444; animation: panelglow 1.2s ease-in-out infinite alternate; }
+  .panel.warn { border-color: rgba(242,172,44,.65); }
+  @keyframes panelglow { from { box-shadow: 0 0 0 1px rgba(239,68,68,.3); } to { box-shadow: 0 0 0 5px rgba(239,68,68,.45); } }
+  .temp-big.crit .tv { animation: pulse 1s infinite; }
+  .alert-item.pulse { background: #2b1010; border-color: #ef4444; animation: panelglow 1.2s ease-in-out infinite alternate; }
+  #kpi-temps .kpi.warn { animation: panelglow 1.2s ease-in-out infinite alternate; }
+  .chart-title { margin: 14px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .chart { width: 100%; height: auto; display: block; margin: 6px 0 14px; }
+  .chart .band { fill: rgba(52,211,153,.10); }
+  .chart .lim { stroke: rgba(52,211,153,.45); stroke-dasharray: 4 4; stroke-width: 1; }
+  .chart .ln { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dw { fill: var(--amber); }
+  .chart .dc { fill: var(--red); }
+  .chart .dl { fill: var(--text); stroke: var(--brand); stroke-width: 2; }
+  .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .ref-list { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .ref-list li { margin-bottom: 6px; }
+
+  /* ---------- Alertes ---------- */
+  .alert-item { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 10px; background: var(--panel-2);
+    border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 12px; }
+  .alert-item.rupture { border-left-color: var(--red); }
+  .alert-ic { font-size: 22px; flex: none; }
+  .alert-body { flex: 1; min-width: 0; }
+  .alert-q { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .alert-q em { font-style: normal; color: var(--faint); font-size: 12px; }
+  .alert-q.stack em { display: block; }
+
+  /* ---------- Aide ---------- */
+  .help-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  @media (min-width: 960px) { .help-grid { grid-template-columns: 1fr 1fr; } .help-grid .panel + .panel { margin-top: 0; } }
+  .help-grid h2 { margin: 0 0 12px; font-size: 17px; }
+  .help-grid ol, .help-grid ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .help-grid li { margin-bottom: 8px; }
+  .help-grid li strong { color: var(--text); }
+
+  @media (max-width: 640px) {
+    main { padding: 16px; }
+    .topbar { padding: 12px 16px; }
+    .nav-in { padding: 8px 16px; }
+    .fgrid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; }
+    .row { grid-template-columns: 70px 1fr auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ===== ÉCRAN DE CONNEXION ===== -->
+<div id="login">
+  <div class="medicine-layer" aria-hidden="true">
+    <span class="medicine-box" style="--x:4%;--size:54px;--duration:19s;--delay:-5s;--drift:38px;--rotation:-8deg"></span>
+    <span class="medicine-box" style="--x:14%;--size:36px;--duration:23s;--delay:-14s;--drift:-20px;--rotation:12deg"></span>
+    <span class="medicine-box" style="--x:24%;--size:72px;--duration:27s;--delay:-8s;--drift:55px;--rotation:-16deg"></span>
+    <span class="medicine-box" style="--x:72%;--size:48px;--duration:21s;--delay:-11s;--drift:-44px;--rotation:9deg"></span>
+    <span class="medicine-box" style="--x:82%;--size:66px;--duration:25s;--delay:-18s;--drift:32px;--rotation:15deg"></span>
+    <span class="medicine-box" style="--x:92%;--size:40px;--duration:18s;--delay:-7s;--drift:-28px;--rotation:-12deg"></span>
+  </div>
+  <div class="login-card">
+    <img id="avatar" class="avatar" alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAB6AHoDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDqvg58HI44k0HQowqLh9Q1OReWPqf12r/9c19c+HPDWk+FtGTTtKgCJ1kkbl5W/vMe5/l2o8NeHNO8LeH4dK05PkTmSQj5pX7s3v8Ay6VrgZqm7nz2SZGsEniMQ+avL4n28l/WvoFQX17a6ZpdxqN9OkFtbRNNNK5wqIoySfYAVZxXgH7YXj1vBX7NWo2duf8AS9db+zIznG1WGXP/AHyCPxqT6JK580ftI/tg6Z8QfD8/gPwRpdwukvNm51G7ABuAvQKnIC55yeenAIr45uiGd5fPG9z0Xnmr9rFbIkjzkSSnnk8AZ7Vd0zSNT1W7EdjprS57AHFTzKOrNFBy0SOXRmVxvBB/pViZAAskKscjoRgmvVbz4VazNpi6g2myQToAgixjfmudm8IXkIH2yHyXHAMoK/l/9es44mEtmbSwtSO6OPgt5S4ZVPzDkHgH6Vaiuns7gGNXXthsnafx7VrvapYH7P5LbvvJMOcfT8c1nTK0bKs8kbj7wZTk89iM8Gtb3MXFo9l+AXxm8RfDH4kafcG+lXSbmcR3dvuPlSIeCSvTIGMHtiv1d0++ttT0q21GzlWW3uI1ljdTkMrDIIP41+IFvcrE/lq3m5ILDunvX6H/ALF3xuk8WaJcfDbWrxZbzTIRJp8j/eeEHDIf93jHsfalsxNXR9cGqOraTp+uaTLpuqWyXFtKMMrdj2IPYj1FX6KoynCNSLhNXT6Hyb8XfhBb2llLpuqQG+0S6J8i5xh4X7ZP8Ljseh59xXyncfs+eJlu5VttV054Q5EbOWViueCRjg4r9UdV0ux1nSJ9M1GBZraddrof5g9iOoNeLT/AnVvtUv2bWrMw7z5fmK27bnjOBjOKtNPc+BxuU5jldVvKVzU568uj5X8+n9M92pRxSDrTqg+/Cvjj/goNY3M/wv8ADN2rp9mhv3Dx4JZmKZGO3QGvsevlP9vO2kl+BOjToD+61UcgdzGwFJ7FR3Pzm8J6dJ4h8T29hsyN+SewHYH9a+x/A/gyw0yCKKC3RTtGTt6mvKPgz4KtYoW1NlDyFwzFhk59PpzX0npUEcZQ4Pavms0xLlPkT0R9jk2EVOn7SS1ZuQ6DbSWhEkasCMYIzXO+Ivhpo+q6XJH5IDMPvr1ru7EM0OOvpV8wKYsFBXDT91XR6M2m9T4+134Oz2LzrDH5ih8MxGQPQ15z4h+H9zZ6V5vlFQjYbaSFB9s8Y9wK+7L7SYbksrRA7hg+9cN4r+FcWu6JJZ2915BKFVLLuAHPH0yePSuujmE4Ncz0OHEZbRqRdlqfBN3FbaZeRlW3Oc+en+znoD6173+xgbtv2qdHltWk8orMGXHHl+U2Sf0rz/xv8FvFfg/UpDLbG8sy21J4xu69yO1e7fsLaS0Px5u2D7Vt9LlPI5fLqPw6/pX0VOrCrFSg7nydahOjJxmrH6K0UUVucyEPWkpSKSgY/HFLSDpS0EhXzN+2/bTXP7P+nmNNyJq8Rc56fI4FfS00qQwPLIQFQFiT6Cvk34qfE9PiV8Mte8PXWhCKJJQ9pIjZdCj/ACswJwQRnOMEZ71hXrwp2UnudeGwtWteVNXUdzz7wJoMWjeCrCFgqu0QklY+pGea6SXxl4b0bAurmVxnG+OIsn/fXT9ao6oqJpAttp8sKqn0IHY+1ctdfEfRNFsZodSgVrWHCyrFCZjGCcDdyFXJPdq+alBVJ3tc+vpzdOnZuyR7B4c8beHtZRDZXD9f+WiFc12oltnhDK45FfM2k6yNXsodV0OC4trOditu/lbAWHVRgsrfg2a9f8FX0+p+G2e4lIkjyp98VlU/du1jeKVSPNe51d7q2i6dA0+oXsUEajLO54ArF/4S/wAI305h07XbeZyPurn/AArgPFuoXFlPKskM0wVGldVjL7Y1GSxA5Ixn0rN8EfE7wbqNlImlvb20iFVdZbYxLvOdoMgLKCcHAbByMdjTjFzi5coptQmlzbnomu6DBrmg3FpJtkSaMhHXnn1rlP2NfDsdr8WfFd5I5SWxtRbrGO+6Q5J/74/Wu70Z4prYzRxmMS4byzxz349aq/De9i+HOueMdVtNJku57u9G8BgqiMDcAvqxLnPTGK7svqwoXcnoeXmeHqYi0aavI+oqKo6PqlvrWg2mq2hPk3MYkUHqMjoavV9DFqSTR8rKLi3F7oKTFLRTEhw6UUUUCKGuWkt94a1CyhO2Sa3kjQ+hKkCvi3U7G7tGjt1gwxn8ubIxtAOG/lX3CelfK3xg0qfRvH+obHEUNwRdwhgSCG++OPcH868nNKV1Gp2PochxFnOi+qv9xhx2SXkbxsAQ/HNYp8Akvcxrb20ltcDEsTr8r4ORuGCDyM1vabcoyxyM2Nwrp7R1ON3INeI7xk7H0ULTim0cd/YqaVootjDbxQxLthiijVViBPYY4PXpit3wLaIuj3ABw2Seah8WzrHZpFHgMx7mt3whbwjSXKFSGAz81TJuUtS1aMdCrfaFJexmSDYJlG0ttBJX0z6c9Ky9L+Hun2dlNaW+lafb29w4kmjijCiQjoSABnFdpbOqXLJxtPQg9a0ljQqXBGetOm3a1zKbV72MaDTYtOtFihQKq4ArOE9uus3untA4eZQ4kJ+UkjBx+Vbs86vuB5xWRY2NzqfiaMBEwzrDGFbJbcRkke3NHLdWQ4SipXn0Vz2f4c2U9h8N9OguD820uB6KSSP0NdVUcESQW0cEahUjUKAOwFSV9dRh7OCh2Pg8RV9tVlUfVt/eFFFFaGYopaQUv4UEhXLeL/AWh+NIYhqYmjmiGEngYK4U9RyCCPqK6mipnCM1yyV0XTqSpy5oOzPj/wAVaMfCXjG90OMuYbeTERc5YoeVJ/A1csb793GW7e9bfx/2QfE632qFaWyRy3qQzD+QFcVZStdacYomxIvevlMdD2dV22Pt8rre0oxvuP8AGctlf6NJDHdFZRyDE3zKfwrnvCGqa5aWYhaZ2s0+UtIDvOelYNzpnifw/q0otp7O7Nw+/wDfKQQD2BJP8q7TSdR8VLaw28+jwPGckHbnYfTgc1Mad46HdGMnqdj4djtbSxZTf3U0pJdvtUhYrnnAJrcS+aNdu/IPIPqK4aMeNNRikgurbTrEvlVZkMjgepA2j+dbemW1xZWAtbuZZHQkBgKwq+4w5X9o3gZLqdLeAEySsEUe54r1bwz4AttCv1vZ7xruZP8AV5QJt9zjqa8/+H1rHfePbVJBvECtOR7gcfqRXude7lmHjKHtJLU+WzfFzjU9lB2VtRD1pKU9aSvZPACiiigpCilptOoJCiis/XNa03w54cvdc1i6jtbCziaaeZzwqgZNAHzZ+0gJJfHtu8B+eC0T+bHH615XoOvR/bUDvsYnayk816V4+1lPFviuLWhbyQQX1nDPBFKMOqFcgMPWvGPF3h25gka5sWMUnVWHY18xi5KVaUJdz7LAwcMPCcex6Tc6adZtj5ZO5fusO1Z9rpfj611KKzgeP7EOkxJ3L+Ga8r8P/Gu58N3TWHiK3MLQjaGI4kPqK7az/aE0BTCkkyLv5Yk/dHasVh6sNlodix1Nr4rM9f02zuILcfaHZ5AOWIqpqV3FauQWBb0z1NeYyftCaVfSpaaTbvdTSJhIoVyxfpiuj8L2Gr6gVv8AXmBnY7jGpyqegrCpSlHWZUa6qXUNT2j4NwSP4ivLuX7xtuh7ZYcV7P2rxn4da5pmh+IEs9Ql8htSkWztpG4VpdrOE+pVGI+mOpFezE19Llq/2eL7nyGa/wC8yXoJRRRXeefYKKO1JmgYtLmvNfE/x6+FvhLRItR1fxTbB5o/Mjs4cy3B9jGvKn/ewPevmT4j/tzarciXT/hvoSacpyo1DUQJZfqsY+RT9S9UoNmcJxnFTg7p7H2Z4p8W+HfBXhi48QeJ9Wt9O0+AZeaZsZP91R1Zj2AyTX58fHT9pPUfjN4ks/Bfh5ZtN8KzXkUTRvxLd5cDdJg8D0X8Tk4x4l4y+IXjLxzffbPFviK/1WUElRcSlkTPZV+6o9gAK5e0uns9Ut7xD80Mqyj6qcj+VaRp2Gfpj4v8PC68Lw6lZQ5m02MK6gcmH/7Hr9Ca8zvbaO/s87QfrXu/hC9W/wBBsL7hkuYFcg9wwz/WuC8Z+Dv+Eb8R+ZapjTLzLwHtG3eP/D2+hr53N8K0/bx+Z9TkmNTX1efy/wAjwHxB4B03WY2jvLVJMH5SRyDXO2/7PWn3k6yFpRETztcjj617beacySEgcGr+iLcxZhIBTsfSvIjiakFaLPaqYSlN3lG5zHgz4W+HvCKh9O0+NZiMGQ/M35mvSrO2SCDtnqTTIo13jcfwqleTXWseILPwfobEXl822SYDPkRfxv8AgOnvisfeqzs9WylGFOOmiRg/GuKeL9lubxbYzSW1zZa1b3lnOuQwMb+UGHp8zvg+gBre+Cv7XGh+IY7Xw38RZotL1RlCRao2Ft7g/wC32jb3+6eenAqr+2FNb+F/2a7Dw5p8YjtZbq3skX0VAXH/AKLFfA7TFogCeRX3OGoKnRjT7HwOKre2qyqd2ftNHIksayRurowyrKcgj1FOr8mPAPx0+JXw6ljTw74nu0s062Nw3nQMP9xsgfUYPvX1N4C/bp0a9WK08f8AhuSyl4DXulnzIz7mJjlR9Gb6VbptGSZ9gHjikrj/AAz8Vfh34w0p9Q8PeLdNu440MkiebskjUdS0bYYD6iuVn+O2lR3UiQaHdSxK5CSeaF3jPBxjjPpUqLZ5+OzbCYDl+s1FG+2/6HyF4i0HQvi54Hg1nQrtEvFQiGY8FT3ilHbn8uoyDz83avZahoGvzaTrFpJaXMZwRIOD9D3B7Hoa9K/Z7uJ18d39ss8gga0LtEGO0sGABI6ZGTz71037RltbnwnpVyYIjP8AaTH5pUbtu0nbnrjPOK3i7o+OyfGVcuzJ5SnzU3qr7x0v81/w54M5yvrVU/68DPFTRgC2X6CoW/1wps++P1B+Dl8t78EPCd8zg7tNhLMfUIAf5V1Gs+IdF1vTJNFks5rqJuPtEeB5bDoy9+K8t+BTN/wy74a+Y/8AHuB17eaRiu108Bb99oA6dKyqRUk4vY3g3FqS3Rx+qaVeWFz5Vwu9f4JQPlkXsR/h2qC2Jiz8o+tej+JI4/8AhFpPkXhVI46HOM15rN/q2+lfGY7DRw9Vwi9D7fL8VLE0eeW43U9XWysXlDDcAcGu4+DWg2ulB/EevXUEWrakimKKVwHSI8qBnuep/wCA+leXSKsuvabFKoeN7qNWRhkMNw4Ir0bx+Asd0yjBDEAj0Fd2TYeMpOq90cGd15RhGjHaW55d+3bqB/4RHw3pwPEmoNN/3zEw/wDZ6+Hyea+rf2v5ZZfB3w6eWV3ZobglmYkk7IetfKTdK+pjsfIy3GM4X5icCpbO3u769itbOCSWeZgkcUa7mYnoABUEoHmpxXs37PtvBJ4j1eeSCNpYoE8uRlBZMsc4PbNUefmeMeCwtTEJX5Vex13gHwRZ/D7w/N4m8V3cUd4sZZ2dspap6D1Y9OPoPfn7j9ou3W7lW28NSSQhyI3e42llzwSMHBx2o/aLuJ1s9DtlnkWF3kZ4gxCsRtwSOhIyfzrwOspSdz4rKctp5xB4/H+/KT0WqSS6Kz/r11P/2Q==">
+    <h2>PharmaFlow</h2>
+    <p class="login-sub">Accès réservé au personnel autorisé</p>
+    <form id="login-form" autocomplete="on">
+      <label for="l-id">Identifiant</label>
+      <input id="l-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+      <label for="l-pwd">Mot de passe</label>
+      <input id="l-pwd" type="password" autocomplete="current-password">
+      <label class="showpwd"><input id="l-show" type="checkbox"> Afficher le mot de passe</label>
+      <button id="l-submit" type="submit">🔐 Se connecter</button>
+      <p id="l-err" class="login-err" role="alert"></p>
+      <p id="l-note" class="login-note" hidden></p>
+    </form>
+    <div id="demo" class="demo" hidden>
+      Démo : cliquez sur un profil pour remplir automatiquement
+      <div id="chips" class="chips"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== APPLICATION ===== -->
+<div id="app" hidden>
+
+<header id="topbar" class="topbar">
+  <div class="brand">
+    <div class="brand-icon">+</div>
+    <div>
+      <h1>PharmaFlow</h1>
+      <small>Logistique pharmaceutique · RFID</small>
+    </div>
+  </div>
+  <div class="right">
+    <div class="userbox">
+      <span id="who" class="who"></span>
+      <button id="logout" type="button" class="btn-dark">⏻ Déconnexion</button>
+    </div>
+    <div id="conn" class="conn"><span class="dot"></span><span id="conn-text">Connexion…</span></div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div id="alarm-bar" class="alarm-bar" role="alert" hidden>
+    <span id="alarm-bar-text" class="grow"></span>
+    <button id="alarm-bar-go" type="button" class="btn-dark sm">Voir la température</button>
+  </div>
+  <div id="tabs" class="nav-in" role="tablist">
+    <button class="tab on" id="tab-dashboard" data-tab="dashboard" role="tab" aria-selected="true" aria-controls="panel-dashboard" type="button">📊 Tableau de bord</button>
+    <button class="tab" id="tab-scan" data-tab="scan" role="tab" aria-selected="false" aria-controls="panel-scan" type="button">📷 Scan &amp; mouvement</button>
+    <button class="tab" id="tab-stock" data-tab="stock" role="tab" aria-selected="false" aria-controls="panel-stock" type="button">📦 Stock</button>
+    <button class="tab" id="tab-temp" data-tab="temp" role="tab" aria-selected="false" aria-controls="panel-temp" type="button">🌡️ Température <span id="temp-flag" class="count" hidden>!</span></button>
+    <button class="tab" id="tab-alerts" data-tab="alerts" role="tab" aria-selected="false" aria-controls="panel-alerts" type="button">🔔 Alertes <span id="alerts-count" class="count" hidden>0</span></button>
+    <button class="tab" id="tab-journal" data-tab="journal" role="tab" aria-selected="false" aria-controls="panel-journal" type="button">📒 Journal</button>
+    <button class="tab" id="tab-help" data-tab="help" role="tab" aria-selected="false" aria-controls="panel-help" type="button">❓ Aide</button>
+    <span class="spacer"></span>
+    <button id="mode-pill" class="modepill in" type="button" title="Changer le mode de scan">● Mode entrée</button>
+  </div>
+</nav>
+
+<main>
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <!-- ===== TABLEAU DE BORD ===== -->
+  <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+    <div class="welcome">👋 Bienvenue ! Ce tableau de bord se met à jour <strong>en direct</strong>. Les chiffres en rouge demandent une action : consultez l'onglet <strong>Alertes</strong>.</div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-ic">📦</div><div><p class="kpi-title">Unités en stock</p><p id="k-units" class="kpi-value">0</p><p class="kpi-desc">Boîtes actuellement en stock</p></div></div>
+      <div id="kpi-alerts" class="kpi"><div class="kpi-ic">🔔</div><div><p class="kpi-title">Alertes actives</p><p id="k-alerts" class="kpi-value">0</p><p class="kpi-desc">Stock bas, ruptures et température</p></div></div>
+      <div class="kpi"><div class="kpi-ic">📉</div><div><p class="kpi-title">Taux de rupture</p><p id="k-out" class="kpi-value">0 %</p><p class="kpi-desc">Produits épuisés</p></div></div>
+      <div id="kpi-temps" style="display:contents"></div>
+      <div id="kpi-hum" class="kpi" hidden><div class="kpi-ic">💧</div><div><p class="kpi-title">Humidité</p><p id="k-hum" class="kpi-value">—</p><p id="k-hum-desc" class="kpi-desc">En attente du capteur…</p></div></div>
+      <div id="kpi-exp" class="kpi"><div class="kpi-ic">⏳</div><div><p class="kpi-title">Boîtes périmées</p><p id="k-exp" class="kpi-value">0</p><p id="k-exp-desc" class="kpi-desc">Aucun lot périmé</p></div></div>
+      <div class="kpi"><div class="kpi-ic">🔁</div><div><p class="kpi-title">Mouvements enregistrés</p><p id="k-reads" class="kpi-value">0</p><p class="kpi-desc">Dernier : <span id="k-last">—</span></p></div></div>
+      <div class="kpi"><div class="kpi-ic">💰</div><div><p class="kpi-title">Valeur du stock</p><p id="k-value" class="kpi-value">0.00 DT</p><p class="kpi-desc">Valeur totale approximative</p></div></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-h"><h2>📊 Niveaux de stock <span class="sub">(temps réel)</span></h2></div>
+        <div id="stock"><p class="empty">En attente de la première lecture RFID…</p></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2><span class="live-dot"></span> Flux en direct</h2></div>
+        <div id="feed" class="feed"><p class="empty">Aucune lecture pour le moment.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCAN & MOUVEMENT ===== -->
+  <section id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+    <div class="scan-grid">
+      <div>
+        <div id="hero" class="panel hero">
+          <div id="hero-ic" class="hero-ring">📡</div>
+          <div>
+            <div id="hero-label" class="sub">Dernier badge lu</div>
+            <div id="hero-name" class="hero-name">En attente d'un badge…</div>
+            <div id="hero-meta" class="hero-meta"><span class="sub">Approchez un badge du lecteur RFID.</span></div>
+            <div id="hero-lot" class="hero-lot" hidden></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Mode de scan</h2><span class="sub">S'applique aux prochaines lectures</span></div>
+          <div class="seg" role="group" aria-label="Mode de scan">
+            <button id="m-entree" type="button" class="seg-btn in on">＋ Entrée de stock</button>
+            <button id="m-sortie" type="button" class="seg-btn out">− Sortie de stock</button>
+          </div>
+          <p id="mode-help" class="mode-help"></p>
+        </div>
+        <div id="recv-panel" class="panel">
+          <div class="panel-h"><h2>📥 Lot en réception</h2><span class="sub">S'applique aux badges scannés en mode entrée</span></div>
+          <div class="fgrid" style="grid-template-columns:1fr 1fr">
+            <div><label class="lbl" for="recv-lot">N° de lot</label><input id="recv-lot" class="ctl full" type="text" placeholder="ex. L2401" autocomplete="off"></div>
+            <div><label class="lbl" for="recv-exp">Expiration (mois / année)</label><input id="recv-exp" class="ctl full" type="month"></div>
+          </div>
+          <p id="recv-help" class="mode-help"></p>
+        </div>
+      </div>
+      <div>
+        <div id="fefo-panel" class="panel">
+          <div class="panel-h"><h2>🧭 FEFO : à sortir en premier</h2><span class="sub">Le lot qui expire le plus tôt, par produit</span></div>
+          <ul id="fefo-list" class="recent"></ul>
+          <p id="fefo-note" class="sub" hidden></p>
+        </div>
+        <div id="manual-panel" class="panel" hidden>
+          <div class="panel-h"><h2>Mouvement manuel</h2><span class="sub">Sans badge : réception, casse, don…</span></div>
+          <form id="mv-form">
+            <div class="fgrid">
+              <div><label class="lbl" for="mv-prod">Produit</label><select id="mv-prod" class="ctl full"></select></div>
+              <div><label class="lbl" for="mv-qty">Quantité</label><input id="mv-qty" class="ctl full" type="number" min="1" step="1" value="1"></div>
+              <div><label class="lbl" for="mv-type">Type</label>
+                <select id="mv-type" class="ctl full"><option value="entree">Entrée</option><option value="sortie">Sortie</option></select></div>
+            </div>
+            <div id="mv-lotrow" class="fgrid2">
+              <div><label class="lbl" for="mv-lot">N° de lot (entrée)</label><input id="mv-lot" class="ctl full" type="text" placeholder="ex. L2401" autocomplete="off"></div>
+              <div><label class="lbl" for="mv-exp">Expiration (entrée)</label><input id="mv-exp" class="ctl full" type="month"></div>
+            </div>
+            <div class="form-foot">
+              <button id="mv-submit" class="btn" type="submit">Enregistrer le mouvement</button>
+              <span id="mv-msg" class="mv-msg" role="status"></span>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Derniers mouvements</h2></div>
+          <ul id="recent" class="recent"><li class="sub">Aucun mouvement pour le moment.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STOCK ===== -->
+  <section id="panel-stock" role="tabpanel" aria-labelledby="tab-stock" hidden>
+    <div class="panel">
+      <div class="panel-h"><h2>📦 État du stock</h2></div>
+      <div class="toolbar">
+        <input id="stock-q" class="ctl grow" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Produit</th><th>Zone</th><th class="num">Quantité</th><th>Niveau</th><th class="num">Seuil</th>
+            <th class="num">Prix unitaire</th><th class="num">Valeur</th><th>Statut</th>
+          </tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>🗓️ Lots et dates d'expiration</h2><span class="sub">Classés par ordre de sortie FEFO</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Produit</th><th>Lot</th><th>Expiration</th><th class="num">Quantité</th><th>Statut</th><th></th></tr></thead>
+          <tbody id="lots-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TEMPÉRATURE ===== -->
+  <section id="panel-temp" role="tabpanel" aria-labelledby="tab-temp" hidden>
+    <div class="toolbar" style="justify-content:flex-end"><button id="alarm-test" class="btn ghost sm" type="button">🔔 Tester l'alarme</button></div>
+    <div id="temp-list"></div>
+    <p id="temp-note" class="notice" hidden></p>
+    <div class="panel">
+      <div class="panel-h"><h2>Plages de référence</h2></div>
+      <ul id="temp-ref" class="ref-list"></ul>
+    </div>
+  </section>
+
+  <!-- ===== ALERTES ===== -->
+  <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+    <div class="panel">
+      <div class="panel-h"><h2>🔔 Alertes</h2><span id="alerts-sub" class="sub"></span></div>
+      <div id="alerts-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>📧 Notifications par e-mail</h2><span id="mail-state" class="pill warn">Non configurées</span></div>
+      <p id="mail-desc" class="sub" style="margin:0 0 12px"></p>
+      <ul id="mail-states" class="recent" style="margin:0 0 12px"></ul>
+      <div class="form-foot" style="margin-top:0">
+        <button id="mail-test" class="btn ghost sm" type="button" hidden>✉️ Envoyer un e-mail de test</button>
+        <button id="mail-resend" class="btn ghost sm" type="button" hidden>🔁 Renvoyer les alertes en cours</button>
+        <span id="mail-msg" class="mv-msg" role="status"></span>
+      </div>
+      <ul id="mail-log" class="recent" style="margin-top:10px"></ul>
+    </div>
+  </section>
+
+  <!-- ===== JOURNAL ===== -->
+  <section id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" hidden>
+    <div class="panel">
+      <div class="panel-h"><h2>📒 Journal des mouvements</h2><span id="j-count" class="sub"></span></div>
+      <div class="toolbar">
+        <select id="j-type" class="ctl" aria-label="Filtrer par type">
+          <option value="all">Tous les types</option><option value="entree">Entrées</option><option value="sortie">Sorties</option>
+        </select>
+        <input id="j-q" class="ctl grow" type="search" placeholder="Rechercher (produit, badge, acteur, ID)…" aria-label="Rechercher dans le journal">
+        <button id="j-export" class="btn ghost" type="button">⬇ Exporter en CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Date / heure</th><th>Produit</th><th>Lot</th><th>Type</th><th class="num">Qté</th><th>Acteur</th><th>Statut</th>
+          </tr></thead>
+          <tbody id="journal-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AIDE ===== -->
+  <section id="panel-help" role="tabpanel" aria-labelledby="tab-help" hidden>
+    <div class="help-grid">
+      <div class="panel">
+        <h2>Utiliser PharmaFlow en 3 étapes</h2>
+        <ol>
+          <li><strong>Choisissez le mode</strong> dans « Scan &amp; mouvement » : Entrée pour ranger du stock, Sortie pour en retirer.</li>
+          <li><strong>Approchez un badge</strong> du lecteur : chaque lecture ajoute ou retire 1 unité du produit associé.</li>
+          <li><strong>Suivez l'effet en direct</strong> sur le tableau de bord, et retrouvez chaque mouvement dans le Journal.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h2>Les couleurs</h2>
+        <ul>
+          <li><span class="pill ok">Vert</span> stock correct, entrée</li>
+          <li><span class="pill warn">Orange</span> stock sous le seuil, ou point à vérifier</li>
+          <li><span class="pill out">Rouge</span> rupture, sortie</li>
+          <li><span class="pill adj">Violet</span> retrait manuel d'un lot périmé</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Les onglets</h2>
+        <ul>
+          <li><strong>Scan &amp; mouvement</strong> : mode de scan, dernier badge lu, FEFO et, pour le pharmacien responsable seulement, le mouvement manuel.</li>
+          <li><strong>Stock</strong> : quantités, seuils et valeur de chaque produit.</li>
+          <li><strong>Température</strong> : mesures du capteur DHT22 (température et humidité), graphiques des dernières heures et alertes hors plage. En cas de température critique, une fenêtre d'alarme avec sirène s'affiche : cliquez sur « J'ai pris connaissance » pour la couper.</li>
+          <li><strong>Alertes</strong> : produits sous le seuil minimum ou en rupture, températures critiques, lots périmés. Un stock bas envoie aussi un e-mail aux destinataires configurés.</li>
+          <li><strong>Journal</strong> : historique complet, filtrable et exportable en CSV.</li>
+          <li><strong>FEFO</strong> (premier expiré, premier sorti) : en mode entrée, indiquez le lot et la date d'expiration avant de scanner. En mode sortie, le système débite le lot qui expire en premier et le montre dans « À sortir en premier ».</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Droits par rôle</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>Rôle</th><th>Peut scanner en</th><th>Mouvement manuel</th></tr></thead><tbody id="help-roles"></tbody></table></div>
+        <p class="sub" style="margin:14px 0 0">Un badge « inconnu » n'est pas encore associé à un produit : ajoutez son identifiant au catalogue (fichier <span class="mono">pharmaflow-config.js</span>).</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- ===== FENÊTRE D'ALARME ===== -->
+<div id="alarm-modal" class="alarm-modal" role="alertdialog" aria-modal="true" aria-labelledby="alarm-title" aria-describedby="alarm-desc" hidden>
+  <div class="alarm-box">
+    <div class="alarm-head">
+      <div class="alarm-ic" aria-hidden="true">🚨</div>
+      <div>
+        <h2 id="alarm-title">ALARME : TEMPÉRATURE CRITIQUE</h2>
+        <p id="alarm-desc" class="alarm-sub">Des médicaments sont exposés à une température dangereuse. Agissez immédiatement.</p>
+      </div>
+    </div>
+    <div id="alarm-list"></div>
+    <ol class="alarm-steps">
+      <li>Vérifiez sur place : porte fermée, alimentation électrique, climatisation, réfrigérateur.</li>
+      <li>Isolez les médicaments concernés. Ne les dispensez pas avant la décision du pharmacien responsable (notice, laboratoire).</li>
+      <li>Prévenez le pharmacien responsable et notez l'incident.</li>
+    </ol>
+    <div class="alarm-actions">
+      <button id="alarm-mute" type="button" class="alarm-btn ghost">🔔 Son activé</button>
+      <button id="alarm-go" type="button" class="alarm-btn ghost">Voir la température</button>
+      <button id="alarm-ack" type="button" class="alarm-btn main">✓ J'ai pris connaissance</button>
+    </div>
+    <p class="alarm-foot">L'alarme se rappelle tant que la température reste critique.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="pharmaflow-config.js"></script>
+<script>
+/* ============================================================
+   1) CONFIGURATION
+   Vos réglages personnels (Firebase, catalogue des badges, utilisateurs)
+   se trouvent dans le fichier pharmaflow-config.js, à côté de cette page.
+   ============================================================ */
+const USER_CFG = window.PHARMAFLOW || {};
+
+const CONFIG = {
+  firebase: USER_CFG.firebase || {
+  apiKey: "AIzaSyCSCD0P6YnmTVUhkzedhzRSbVQJ-tNJtTE",
+  authDomain: "inventairepharmacie-599ee.firebaseapp.com",
+  databaseURL: "https://inventairepharmacie-599ee-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "inventairepharmacie-599ee",
+  storageBucket: "inventairepharmacie-599ee.firebasestorage.app",
+  messagingSenderId: "706523913058",
+  appId: "1:706523913058:web:53623ea0d96452885aea3b"
+  },
+  path: "RFID/Historique",   // nœud où l'ESP32 AJOUTE chaque lecture (pushJSON)
+  modePath: "RFID/Mode",     // où le mode choisi (entree / sortie) est mémorisé
+  alertPath: "RFID/AlertesStock",   // état des alertes de stock (évite les e-mails en double)
+  debounceMs: 1500,          // ignore le même badge relu en moins de 1,5 s
+  feedSize: 40,              // lignes gardées dans le flux en direct
+  journalMax: 300,           // lignes affichées dans le journal
+  auth: Object.assign({
+    emailDomain: "pharmaflow.app",  // identifiant "pharmacien" -> pharmacien@pharmaflow.app
+    showDemoProfiles: true,
+    avatar: "",
+    background: "Pharmacien Présentant une Boîte Médicale.png"
+  }, USER_CFG.auth || {})
+};
+
+/* Catalogue : tag RFID -> produit */
+const CATALOG = USER_CFG.catalog || {
+   "A222F305": { nom: "Paracétamol 500 mg", prix: 3.5, max: 50,  seuil: 15, conservation: "ambiante" },
+   "BA42FB05": { nom: "Amoxicilline 1 g",   prix: 8.2, max: 30,  seuil: 10, conservation: "frigo" },
+   "77539105": { nom: "Seringues 5 ml",     prix: 0.4, max: 200, seuil: 40, conservation: "ambiante" },
+   "46600104": { nom: "Algésic 200 g",     prix: 4.9, max: 25, seuil: 10, conservation: "ambiante"},
+   "07F89205": { nom: "Goldix 50 g",     prix: 10.9, max: 15, seuil: 5, conservation: "frigo"},
+   "3210FA05": { nom: "Efferalgan 500 mg",     prix: 3.6, max: 10, seuil: 7, conservation: "ambiante"}
+};
+
+/* Utilisateurs : nom affiché, rôle, droits de scan. "mdp" ne sert qu'aux boutons de démo. */
+const USERS = USER_CFG.users || {
+  pharmacien:  { chip: "Pharmacien",  nom: "Pharmacien responsable", role: "Pharmacien responsable", droits: ["entree", "sortie"], manuel: true, mdp: "pharma2026" },
+  magasinier:  { chip: "Magasinier",  nom: "Magasinier",         role: "Magasinier",             droits: ["entree", "sortie"], mdp: "magasin2026" },
+  achats:      { chip: "Achats",      nom: "Service achats",     role: "Achats",                 droits: ["entree"],           mdp: "achats2026" },
+  preparateur: { chip: "Préparateur", nom: "Préparateur",        role: "Préparateur",            droits: ["sortie"],           mdp: "prepa2026" }
+};
+
+/* Surveillance de la température (capteurs DHT22).
+   Chaque capteur écrit dans Firebase :  <basePath>/<id>/Actuel      (dernière mesure)
+                                         <basePath>/<id>/Historique  (une mesure toutes les 5 min)
+   "zone" : "ambiante" ou "frigo". Un produit se range dans une zone avec  conservation: "frigo"
+   dans le catalogue (par défaut : "ambiante"). Les plages sont indicatives : la notice fait foi. */
+const TEMP_USER = USER_CFG.temperature || {};
+const TEMP = Object.assign({
+  capteurs: [
+    { id: "salle1", nom: "Zone principale", zone: "ambiante" },   // capteur 1 : local ouvert
+    { id: "frigo",  nom: "Réfrigérateur",   zone: "frigo" }       // capteur 2 : réfrigérateur
+  ],
+  basePath: "RFID/Capteurs",
+  timeoutMin: 5,     // capteur considéré hors ligne sans mesure depuis 5 min
+  humMax: 65         // humidité maximale conseillée (%)
+}, TEMP_USER);
+TEMP.zones = Object.assign({
+  ambiante: { nom: "Température ambiante", min: 15, max: 25, critMin: 5, critMax: 30 },
+  frigo:    { nom: "Réfrigérateur",        min: 2,  max: 8,  critMin: 0, critMax: 10, humMax: null }   // humMax: null = humidité non surveillée
+}, TEMP_USER.zones || {});
+
+const sensors = {};   // id -> { cfg, cur, hist, loaded, error }
+TEMP.capteurs.forEach(c => { sensors[c.id] = { cfg: c, cur: null, hist: [], loaded: false, error: "" }; });
+
+/* ============================================================
+   2) ÉTAT & OUTILS
+   ============================================================ */
+const stock = {};           // nom -> { nom, qty, prix, max, seuil, inconnu }
+const movements = [];       // tous les mouvements, du plus ancien au plus récent
+const lastSeen = {};        // tag -> dernier horodatage lu (anti-rebond)
+let mode = "entree";        // mode de scan : "entree" ou "sortie"
+let db = null, auth = null, user = null;
+let ready = false, lastRead = null;
+let currentTab = "dashboard";
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const fmtTime = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour12: false });
+const fmtDate = ts => { const d = new Date(ts); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+const fmtNum = n => n.toLocaleString("fr-FR");
+const can = m => !!user && user.droits.includes(m);
+const statusOf = p => p.qty === 0 ? "rupture" : p.qty <= p.seuil ? "bas" : "ok";
+const sortedItems = () => Object.values(stock).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+const catByName = n => Object.values(CATALOG).find(c => c.nom === n);
+
+/* ---------- FEFO : lots & dates d'expiration ---------- */
+const FEFO = Object.assign({ alerteJours: 90 }, USER_CFG.fefo || {});
+
+/* "2027-03" ou "03/2027" -> dernier jour du mois ; "2027-03-15" tel quel ; sinon null */
+function normExp(v) {
+  if (!v) return null;
+  v = String(v).trim();
+  let y, mo, d, m;
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /^(\d{4})-(\d{2})$/.exec(v))) { y = +m[1]; mo = +m[2]; d = new Date(y, mo, 0).getDate(); }
+  else if ((m = /^(\d{1,2})\/(\d{4})$/.exec(v))) { y = +m[2]; mo = +m[1]; d = new Date(y, mo, 0).getDate(); }
+  else return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return y + "-" + pad(mo) + "-" + pad(d);
+}
+const expEnd = exp => new Date(exp + "T23:59:59").getTime();
+const isExpired = (exp, ts) => !!exp && expEnd(exp) < ts;
+const daysLeft = exp => Math.floor((expEnd(exp) - Date.now()) / 864e5);
+function fmtExp(exp) {
+  if (!exp) return "sans date";
+  const [y, m, d] = exp.split("-").map(Number);
+  return (d === new Date(y, m, 0).getDate() ? "" : pad(d) + "/") + pad(m) + "/" + y;
+}
+function daysText(d) {
+  return d < 0 ? "périmé" : d === 0 ? "aujourd'hui" : d < 60 ? "dans " + d + " j" : "dans " + Math.round(d / 30) + " mois";
+}
+const cmpExp = (a, b) => (a || "9999-12-31").localeCompare(b || "9999-12-31");   // sans date : en dernier
+const cmpLots = (a, b) => cmpExp(a.exp, b.exp) || a.lot.localeCompare(b.lot);
+/* Lot à sortir en premier : expiration la plus proche, parmi les lots non périmés (sinon le plus ancien) */
+function fefoPick(p, ts) {
+  const av = p.lots.filter(l => l.qty > 0).sort(cmpLots);
+  return av.find(l => !isExpired(l.exp, ts)) || av[0] || null;
+}
+function addLot(p, lot, exp, qty) {
+  let l = p.lots.find(x => x.lot === lot && x.exp === exp);
+  if (!l) { l = { lot, exp, qty: 0 }; p.lots.push(l); }
+  l.qty += qty;
+  return l;
+}
+function lotStatus(l) {
+  if (!l.exp) return "nodate";
+  const d = daysLeft(l.exp);
+  return d < 0 ? "expired" : d <= FEFO.alerteJours ? "soon" : "ok";
+}
+const lotLabel = a => (a.lot || "sans lot") + (a.exp ? " · exp. " + fmtExp(a.exp) : "");
+function allocText(m) {
+  if (!m.alloc || !m.alloc.length || m.alloc.every(a => !a.lot && !a.exp)) return "";
+  return m.alloc.map(a => lotLabel(a) + (a.qty > 1 || m.alloc.length > 1 ? " ×" + a.qty : "")).join(", ");
+}
+
+/* Lot en cours de réception (mode entrée), mémorisé dans ce navigateur */
+const recv = { lot: "", exp: "" };
+try { Object.assign(recv, JSON.parse(localStorage.getItem("pharmaflow.recv") || "{}")); } catch (e) {}
+
+/* Petit constructeur d'éléments DOM (le texte est toujours inséré en toute sécurité) */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => { if (c != null) el.append(c); });
+  return el;
+}
+
+function parseTs(v) {
+  const n = Number(v);
+  if (!n) return Date.now();
+  return n < 1e12 ? n * 1000 : n;   // secondes -> ms
+}
+
+function notify(msg) { const n = $("notice"); n.textContent = msg; n.hidden = false; }
+function clearNotice() { const n = $("notice"); n.textContent = ""; n.hidden = true; }
+function showError(msg) {
+  notify("⚠️ Erreur Firebase : " + msg + " — vérifiez les règles de lecture et le chemin « " + CONFIG.path + " ».");
+}
+
+/* ============================================================
+   3) TRAITEMENT D'UNE LECTURE
+   ============================================================ */
+function applyReading(raw, key) {
+  const manuel = !!raw.manuel;
+  const tag = String(raw.tag ?? raw.uid ?? raw.epc ?? raw.id ?? "").trim();
+  const ts = parseTs(raw.timestamp ?? raw.ts ?? raw.time);
+  const qty = Math.max(1, Number(raw.quantite ?? raw.qty ?? 1) || 1);
+
+  // Anti-rebond (lectures RFID avec horodatage uniquement, pas les saisies manuelles)
+  const hasTs = raw.timestamp != null || raw.ts != null || raw.time != null;
+  if (!manuel && hasTs && tag && lastSeen[tag] && Math.abs(ts - lastSeen[tag]) < CONFIG.debounceMs) return null;
+  if (!manuel && hasTs && tag) lastSeen[tag] = ts;
+
+  // Entrée ou sortie ? Le champ "type" de la lecture est prioritaire (écrit par l'ESP32 ou la saisie manuelle).
+  // Sinon, une lecture reçue en direct prend le mode choisi sur le dashboard.
+  // Tout ce que le dashboard décide en direct (type, acteur, lot) est enregistré dans la lecture (objet "stamp").
+  const stamp = {};
+  let type = raw.type || raw.mode;
+  let acteur = raw.acteur || "Lecteur RFID";
+  let corrige = false;
+  if (!type) {
+    type = ready ? mode : "entree";
+    if (ready) {
+      if (user && !raw.acteur) acteur = user.nom;
+      stamp.type = type; stamp.acteur = acteur;
+    }
+  } else if (ready && key && !manuel && type !== mode && (type === "entree" || type === "sortie") &&
+             raw.lot == null && raw.exp == null && !raw.motif) {
+    // Lecture RFID reçue en direct dont le type contredit le mode affiché (RFID/Mode) :
+    // l'ESP32 n'a probablement pas pu lire le mode. Le mode choisi ici fait foi.
+    notify("⚠️ Le lecteur a envoyé une « " + (type === "sortie" ? "sortie" : "entrée") + " » alors que le mode est « " +
+      (mode === "sortie" ? "sortie" : "entrée") + " » : la lecture a été corrigée. Vérifiez que l'ESP32 peut lire RFID/Mode (règles Firebase).");
+    corrige = true; type = mode;
+    stamp.type = mode; stamp.corrige = true;
+  }
+  const sortie = type === "sortie";
+
+  const fromTag = CATALOG[tag];
+  const ref = fromTag || (raw.produit ? catByName(raw.produit) : null);
+  const unknown = !raw.produit && !fromTag;
+  const nom = raw.produit || (fromTag ? fromTag.nom : "Tag inconnu " + (tag.slice(-6) || "?"));
+
+  if (!stock[nom]) {
+    stock[nom] = { nom, qty: 0, prix: ref ? ref.prix : 0, max: ref ? ref.max : 50, seuil: ref ? ref.seuil : 5, inconnu: unknown,
+      conservation: (ref && ref.conservation) || "ambiante", lots: [] };
+  }
+  const p = stock[nom];
+  const avant = p.qty;
+
+  // Lot indiqué pour ce mouvement : saisie, badge propre à un lot (catalogue), ou déjà enregistré dans la lecture
+  let lotName = raw.lot != null ? String(raw.lot) : (fromTag && fromTag.lot != null ? String(fromTag.lot) : null);
+  let exp = raw.exp != null ? normExp(raw.exp) : (fromTag && fromTag.exp ? normExp(fromTag.exp) : null);
+  const hadLot = lotName != null || exp != null;
+  const live = ready && !!key && !manuel && raw.lot == null && raw.exp == null;   // lecture RFID reçue en direct
+
+  let alloc = [], fefoKo = null;
+  if (!sortie) {
+    if (!hadLot && live) {                       // pas de lot sur le badge : on prend le lot en réception
+      lotName = recv.lot.trim(); exp = normExp(recv.exp);
+      if (lotName) stamp.lot = lotName;
+      if (exp) stamp.exp = exp;
+    }
+    const l = addLot(p, lotName || "", exp, qty);
+    alloc = [{ lot: l.lot, exp: l.exp, qty }];
+  } else {
+    const expected = fefoPick(p, ts);            // lot qui aurait dû sortir en premier
+    let rest = qty;
+    const take = l => { const n = Math.min(l.qty, rest); l.qty -= n; rest -= n; alloc.push({ lot: l.lot, exp: l.exp, qty: n }); };
+    if (hadLot) {                                // lot précis (badge de lot, retrait, lot déjà enregistré)
+      const l = p.lots.find(x => x.qty > 0 && (lotName == null || x.lot === lotName) && (exp == null || x.exp === exp));
+      if (l) {
+        if (expected && expected !== l && cmpExp(expected.exp, l.exp) < 0) {
+          fefoKo = { attendu: { lot: expected.lot, exp: expected.exp }, pris: { lot: l.lot, exp: l.exp } };
+        }
+        take(l);
+      }
+    }
+    while (rest > 0) { const l = fefoPick(p, ts); if (!l) break; take(l); }   // le reste : FEFO automatique
+    if (live && !hadLot && alloc.length === 1) {
+      stamp.lot = alloc[0].lot;
+      if (alloc[0].exp) stamp.exp = alloc[0].exp;
+    }
+  }
+
+  p.lots = p.lots.filter(l => l.qty > 0);
+  p.qty = p.lots.reduce((sum, l) => sum + l.qty, 0);
+  if (p.qty > p.max) p.max = p.qty;
+  const perime = alloc.some(a => isExpired(a.exp, ts));
+
+  if (db && key && Object.keys(stamp).length) db.ref(CONFIG.path + "/" + key).update(stamp).catch(() => {});
+
+  const m = {
+    id: "MV-" + String(movements.length + 1).padStart(4, "0"),
+    ts, nom, tag, qty, sortie, acteur, unknown, manuel,
+    motif: raw.motif || "", vide: sortie && avant === 0, alloc, fefoKo, perime, corrige: corrige || !!raw.corrige
+  };
+  movements.push(m);
+  return m;
+}
+
+function handleReading(raw, key) {
+  if (typeof raw === "string") raw = { tag: raw };   // lecture enregistrée comme simple texte
+  if (!raw || typeof raw !== "object") return;
+  const m = applyReading(raw, key);
+  if (!m) return;
+  lastRead = m;
+  addFeedRow(m);
+  if (ready) updateHero(m, true);   // pas pour l'historique rejoué au chargement
+  scheduleRender();
+  checkStockAlert(m.nom);           // e-mail si le stock devient bas (lectures en direct seulement)
+}
+
+/* Enregistre un mouvement saisi à la main (Firebase si connecté, sinon en local) */
+function sendMovement(data) {
+  const payload = Object.assign({ manuel: true, tag: "MANUEL", acteur: user ? user.nom : "—" }, data);
+  if (db) {
+    payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
+    return db.ref(CONFIG.path).push(payload);   // child_added met l'écran à jour
+  }
+  payload.timestamp = Date.now();
+  handleReading(payload);
+  return Promise.resolve();
+}
+
+/* ============================================================
+   4) AFFICHAGE
+   ============================================================ */
+let pending = false;
+function scheduleRender() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; render(); });
+}
+
+function render() {
+  const items = sortedItems();
+  const units = items.reduce((s, p) => s + p.qty, 0);
+  const value = items.reduce((s, p) => s + p.qty * p.prix, 0);
+  const ta = tempAlerts();
+  const alerts = items.filter(p => p.qty <= p.seuil).length + ta.length + expiryAlerts().length;
+  const out = items.filter(p => p.qty === 0).length;
+
+  $("k-units").textContent = fmtNum(units);
+  $("k-alerts").textContent = alerts;
+  $("kpi-alerts").classList.toggle("warn", alerts > 0);
+  $("k-out").textContent = (items.length ? Math.round(out / items.length * 100) : 0) + " %";
+  $("k-reads").textContent = fmtNum(movements.length);
+  $("k-last").textContent = movements.length ? fmtTime(movements[movements.length - 1].ts) : "—";
+  $("k-value").textContent = value.toFixed(2) + " DT";
+  $("alerts-count").textContent = alerts;
+  $("alerts-count").hidden = !alerts;
+  updateTempKpi(ta);
+  updateAlarm(ta);
+  updateHumKpi();
+  updateExpKpi();
+
+  switch (currentTab) {
+    case "dashboard": renderBars(items); break;
+    case "scan":      renderScan(); break;
+    case "stock":     renderStock(items); renderLots(); break;
+    case "temp":      renderTemp(); break;
+    case "alerts":    renderAlerts(items); renderMailPanel(); break;
+    case "journal":   renderJournal(); break;
+  }
+}
+
+function renderBars(items) {
+  const box = $("stock");
+  if (!items.length) { box.replaceChildren(h("p", { class: "empty", text: "En attente de la première lecture RFID…" })); return; }
+  box.replaceChildren(...items.map(p => {
+    const st = statusOf(p);
+    const pct = Math.min(100, p.qty / p.max * 100);
+    return h("div", { class: "stock-item" },
+      h("div", { class: "stock-info" },
+        h("span", { text: p.nom }),
+        h("span", { class: "qty" }, h("strong", { text: p.qty }), h("em", { text: " / " + p.max }))),
+      h("div", { class: "bar" }, h("div", { class: st === "ok" ? "" : st, style: "width:" + pct + "%" })));
+  }));
+}
+
+function addFeedRow(m) {
+  const feed = $("feed");
+  if (feed.querySelector(".empty")) feed.replaceChildren();
+  const row = h("div", { class: "row" + (ready ? " new" : "") + (m.sortie ? " out" : "") },
+    h("time", { text: fmtTime(m.ts) }),
+    h("div", null,
+      h("div", { class: "what", text: (m.sortie ? "−" : "+") + m.qty + " × " + m.nom }),
+      h("div", { class: "tag", text: m.tag + (allocText(m) ? " · " + allocText(m) : "") })),
+    h("span", { class: "pill " + (m.fefoKo ? "warn" : m.perime ? "out" : m.sortie ? "out" : m.unknown ? "warn" : "in"),
+      text: m.vide ? "déjà à 0" : m.fefoKo ? "FEFO non respecté" : m.perime ? "lot périmé" : m.sortie ? "sorti" : m.unknown ? "à associer" : "ajouté" }));
+  feed.prepend(row);
+  while (feed.children.length > CONFIG.feedSize) feed.lastChild.remove();
+}
+
+/* ----- Scan & mouvement ----- */
+function updateHero(m, animate) {
+  const hero = $("hero");
+  hero.classList.toggle("out", m.sortie);
+  $("hero-ic").textContent = m.sortie ? "📤" : "📥";
+  $("hero-label").textContent = m.manuel ? "Dernier mouvement manuel" : "Dernier badge lu";
+  $("hero-name").textContent = m.nom;
+  $("hero-meta").replaceChildren(
+    h("span", { class: "pill " + (m.sortie ? "out" : "in"), text: (m.sortie ? "− " : "+ ") + m.qty + (m.sortie ? " sortie" : " entrée") }),
+    h("span", { class: "mono", text: m.tag || "—" }),
+    h("span", { class: "sub", text: fmtTime(m.ts) }));
+  const txt = allocText(m);
+  let msg = "", warn = false;
+  if (m.fefoKo) { msg = "⚠️ FEFO non respecté : le lot « " + lotLabel(m.fefoKo.pris) + " » a été pris alors que « " + lotLabel(m.fefoKo.attendu) + " » expire avant."; warn = true; }
+  else if (m.perime) { msg = "⛔ Lot périmé (" + txt + ") : ne pas dispenser."; warn = true; }
+  else if (m.sortie && txt) msg = "Lot débité (FEFO) : " + txt + ".";
+  else if (!m.sortie && txt) msg = "Rangé dans le lot : " + txt + ".";
+  else if (!m.sortie && !m.motif) { msg = "Entré sans lot ni date d'expiration : renseignez-les dans « Lot en réception »."; warn = true; }
+  $("hero-lot").textContent = msg;
+  $("hero-lot").className = "hero-lot" + (warn ? " warn" : "");
+  $("hero-lot").hidden = !msg;
+  if (animate) { hero.classList.remove("pop"); void hero.offsetWidth; hero.classList.add("pop"); }
+}
+
+function resetHero() {
+  $("hero").classList.remove("out", "pop");
+  $("hero-ic").textContent = "📡";
+  $("hero-label").textContent = "Dernier badge lu";
+  $("hero-name").textContent = "En attente d'un badge…";
+  $("hero-meta").replaceChildren(h("span", { class: "sub", text: "Approchez un badge du lecteur RFID." }));
+  $("hero-lot").textContent = ""; $("hero-lot").hidden = true;
+}
+
+function productNames() {
+  const set = new Set(Object.values(CATALOG).map(c => c.nom));
+  Object.values(stock).forEach(p => { if (!p.inconnu) set.add(p.nom); });
+  return [...set].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+function refreshProducts() {
+  const names = productNames(), sel = $("mv-prod");
+  const key = names.join("|");
+  if (sel.dataset.key === key) return;
+  sel.dataset.key = key;
+  const cur = sel.value;
+  sel.replaceChildren(...names.map(n => h("option", { value: n, text: n })));
+  if (names.includes(cur)) sel.value = cur;
+}
+
+function renderScan() {
+  refreshProducts();
+  renderFefo();
+  const last = movements.slice(-6).reverse();
+  $("recent").replaceChildren(...(last.length ? last.map(m =>
+    h("li", null,
+      h("span", null, h("strong", { text: (m.sortie ? "−" : "+") + m.qty + " " }), m.nom),
+      h("span", { class: "sub", text: fmtTime(m.ts) }))) :
+    [h("li", { class: "sub", text: "Aucun mouvement pour le moment." })]));
+}
+
+/* Pour chaque produit en stock : le lot à sortir en premier */
+function renderFefo() {
+  const rows = sortedItems().filter(p => p.qty > 0).map(p => ({ p, l: fefoPick(p, Date.now()) })).filter(x => x.l);
+  const box = $("fefo-list"), note = $("fefo-note");
+  if (!rows.length) { box.replaceChildren(h("li", { class: "sub", text: "Aucun médicament en stock." })); note.hidden = true; return; }
+  const dated = rows.filter(x => x.l.exp).sort((a, b) => cmpExp(a.l.exp, b.l.exp));
+  const undated = rows.filter(x => !x.l.exp);
+  box.replaceChildren(...dated.map(x => {
+    const st = lotStatus(x.l), d = daysLeft(x.l.exp);
+    return h("li", null,
+      h("span", null, h("strong", { text: x.p.nom }),
+        h("div", { class: "sub", text: lotLabel(x.l) + " · " + x.l.qty + " boîte" + (x.l.qty > 1 ? "s" : "") })),
+      h("span", { class: "pill " + (st === "expired" ? "out" : st === "soon" ? "warn" : "ok"), text: daysText(d) }));
+  }));
+  note.hidden = !undated.length;
+  if (undated.length) note.textContent = "Sans date d'expiration (FEFO impossible) : " + undated.map(x => x.p.nom).join(", ") + ".";
+}
+
+/* ----- Stock ----- */
+function renderStock(items) {
+  const q = $("stock-q").value.trim().toLowerCase();
+  const rows = items.filter(p => !q || p.nom.toLowerCase().includes(q));
+  const body = $("stock-body");
+  if (!rows.length) {
+    body.replaceChildren(h("tr", null, h("td", { colspan: 8, class: "empty",
+      text: items.length ? "Aucun produit ne correspond à la recherche." : "Aucun produit pour le moment : scannez un badge." })));
+    return;
+  }
+  body.replaceChildren(...rows.map(p => {
+    const st = statusOf(p);
+    const pct = Math.min(100, p.qty / p.max * 100);
+    return h("tr", null,
+      h("td", null, h("strong", { text: p.nom }), p.inconnu ? h("div", { class: "mono", text: "badge à associer dans le catalogue" }) : null),
+      h("td", null, h("span", { class: "pill " + (p.conservation === "frigo" ? "cold" : "zone"),
+        text: (p.conservation === "frigo" ? "❄️ " : "") + zoneName(p.conservation || "ambiante") })),
+      h("td", { class: "num", text: p.qty }),
+      h("td", { style: "min-width:140px" }, h("div", { class: "bar" }, h("div", { class: st === "ok" ? "" : st, style: "width:" + pct + "%" }))),
+      h("td", { class: "num", text: p.seuil }),
+      h("td", { class: "num", text: p.prix.toFixed(2) + " DT" }),
+      h("td", { class: "num", text: (p.qty * p.prix).toFixed(2) + " DT" }),
+      h("td", null, h("span", { class: "pill " + (st === "ok" ? "ok" : st === "bas" ? "warn" : "out"),
+        text: st === "ok" ? "OK" : st === "bas" ? "Stock bas" : "Rupture" })));
+  }));
+}
+
+/* ----- Température (capteurs DHT22) ----- */
+const zoneOf = s => TEMP.zones[s.cfg.zone] || TEMP.zones.ambiante;
+/* Humidité maximale de la zone du capteur (null = non surveillée) */
+const humMaxOf = s => { const z = zoneOf(s); return z.humMax !== undefined ? z.humMax : TEMP.humMax; };
+/* Nom affiché d'une zone : celui du capteur qui la surveille */
+function zoneName(key) {
+  const s = Object.values(sensors).find(x => x.cfg.zone === key);
+  return s ? s.cfg.nom : (TEMP.zones[key] ? TEMP.zones[key].nom : key);
+}
+
+function levelOf(z, t) {
+  if (t >= z.min && t <= z.max) return "ok";
+  return (t < z.critMin || t > z.critMax) ? "crit" : "warn";
+}
+
+function sensorEval(s) {
+  const z = zoneOf(s);
+  if (!s.cur) return { level: s.loaded ? "nodata" : "wait", z };
+  const age = Date.now() - s.cur.ts;
+  if (age > TEMP.timeoutMin * 60000) return { level: "offline", age, z };
+  const hm = humMaxOf(s);
+  return { level: levelOf(z, s.cur.t), age, z, humHigh: hm != null && s.cur.h != null && s.cur.h > hm };
+}
+
+function ago(ts) {
+  const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (sec < 60) return "il y a " + sec + " s";
+  const m = Math.round(sec / 60);
+  if (m < 60) return "il y a " + m + " min";
+  return "il y a " + Math.floor(m / 60) + " h " + pad(m % 60) + " min";
+}
+function durText(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + pad(m % 60) + " min";
+}
+
+const concernedItems = s => Object.values(stock)
+  .filter(p => p.qty > 0 && (p.conservation || "ambiante") === s.cfg.zone).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+const concernedProducts = s => concernedItems(s).map(p => p.nom);
+
+/* Début de l'épisode hors plage en cours (d'après l'historique) */
+function episodeStart(s, z) {
+  const pts = s.hist.concat(s.cur ? [s.cur] : []);
+  let start = null;
+  for (let i = pts.length - 1; i >= 0; i--) {
+    if (levelOf(z, pts[i].t) !== "ok") start = pts[i].ts; else break;
+  }
+  return start;
+}
+
+function tempAlerts() {
+  const out = [];
+  Object.values(sensors).forEach(s => {
+    const e = sensorEval(s), z = e.z, nom = s.cfg.nom;
+    if (e.level === "nodata") {
+      out.push({ kind: "offline", sev: 2, icon: "📡", title: "Capteur sans données : " + nom, value: "—", sub: "",
+        msg: "Aucune mesure reçue" + (s.error ? " (" + s.error + ")" : "") + ". Vérifiez l'ESP32 et le DHT22 : la température n'est plus surveillée." });
+    } else if (e.level === "offline") {
+      out.push({ kind: "offline", sev: 2, icon: "📡", title: "Capteur hors ligne : " + nom, value: s.cur.t.toFixed(1) + " °C", sub: "dernière valeur",
+        msg: "Dernière mesure " + ago(s.cur.ts) + ". Tant qu'il est hors ligne, la température n'est pas surveillée." });
+    } else if (e.level === "warn" || e.level === "crit") {
+      const t = s.cur.t, since = episodeStart(s, z), list = concernedProducts(s);
+      const shown = list.slice(0, 4).join(", ") + (list.length > 4 ? " et " + (list.length - 4) + " autre(s)" : "");
+      out.push({ kind: "temp", key: "temp:" + s.cfg.id, sev: e.level === "crit" ? 3 : 2, icon: "🌡️",
+        title: "Température " + (t > z.max ? "trop élevée" : "trop basse") + " : " + nom,
+        value: t.toFixed(1) + " °C", sub: "plage " + z.min + " à " + z.max + " °C",
+        msg: "Hors de la plage conseillée" + (since ? " depuis " + durText(Date.now() - since) : "") + ". " +
+          (list.length ? "Médicaments concernés : " + shown + "." : "Aucun médicament en stock dans cette zone.") +
+          (e.level === "crit"
+            ? " Isolez-les et ne les dispensez pas avant vérification (notice, pharmacien responsable)."
+            : s.cfg.zone === "frigo" ? " Vérifiez le réfrigérateur (porte, thermostat)." : " Vérifiez la ventilation et la climatisation.") });
+    }
+    if (e.humHigh) {
+      const pts = s.hist.concat([s.cur]);
+      let since = null;
+      for (let i = pts.length - 1; i >= 0; i--) { if (pts[i].h != null && pts[i].h > humMaxOf(s)) since = pts[i].ts; else break; }
+      out.push({ kind: "hum", sev: 2, icon: "💧", title: "Humidité élevée : " + nom, value: Math.round(s.cur.h) + " %", sub: "max. " + humMaxOf(s) + " %",
+        msg: "Au-dessus du maximum conseillé" + (since ? " depuis " + durText(Date.now() - since) : "") +
+          ". Une humidité trop forte peut altérer les comprimés et les emballages : aérez ou déshumidifiez la zone." });
+    }
+  });
+  return out.sort((a, b) => b.sev - a.sev);
+}
+
+function buildTempKpis() {
+  $("kpi-temps").replaceChildren(...Object.values(sensors).map(s => h("div", { class: "kpi", id: "kpi-t-" + s.cfg.id },
+    h("div", { class: "kpi-ic", text: s.cfg.zone === "frigo" ? "❄️" : "🌡️" }),
+    h("div", null,
+      h("p", { class: "kpi-title", text: s.cfg.nom }),
+      h("p", { class: "kpi-value", id: "k-t-" + s.cfg.id, text: "—" }),
+      h("p", { class: "kpi-desc", id: "k-t-d-" + s.cfg.id, text: "En attente du capteur…" })))));
+}
+
+function updateTempKpi(ta) {
+  $("temp-flag").hidden = !ta.length;
+  Object.values(sensors).forEach(s => {
+    const e = sensorEval(s), id = s.cfg.id, z = e.z;
+    const r = e.level === "crit" ? 3 : (e.level === "warn" || e.level === "offline" || e.level === "nodata") ? 2 : 0;
+    $("k-t-" + id).textContent = s.cur ? s.cur.t.toFixed(1) + " °C" : "—";
+    $("k-t-d-" + id).textContent = e.level === "wait" ? "En attente du capteur…"
+      : e.level === "nodata" ? "Aucune mesure reçue"
+      : e.level === "offline" ? "Capteur hors ligne"
+      : z.min + " à " + z.max + " °C · " + (e.level === "ok" ? "conforme" : "hors plage");
+    $("kpi-t-" + id).classList.toggle("warn", r === 3);
+    $("kpi-t-" + id).classList.toggle("amber", r === 2);
+  });
+}
+
+function updateHumKpi() {
+  const list = Object.values(sensors);
+  $("kpi-hum").hidden = !list.length;
+  if (!list.length) return;
+  const withH = list.filter(s => s.cur && s.cur.h != null);
+  const monitored = withH.filter(s => humMaxOf(s) != null);   // le réfrigérateur n'est pas surveillé par défaut
+  let best = null;
+  (monitored.length ? monitored : withH).forEach(s => { if (!best || s.cur.h > best.cur.h) best = s; });
+  if (!best) {
+    $("k-hum").textContent = "—";
+    $("k-hum-desc").textContent = "En attente du capteur…";
+    $("kpi-hum").classList.remove("amber");
+    return;
+  }
+  const hm = humMaxOf(best), high = hm != null && best.cur.h > hm;
+  const stale = sensorEval(best).level === "offline";
+  $("k-hum").textContent = Math.round(best.cur.h) + " %";
+  $("k-hum-desc").textContent = stale ? "Capteur hors ligne"
+    : best.cfg.nom + (hm == null ? "" : high ? " · trop élevée (max " + hm + " %)" : " · conforme");
+  $("kpi-hum").classList.toggle("amber", high && !stale);
+}
+
+function handleSensor(id, raw, isHistory) {
+  const s = sensors[id];
+  if (!s || !raw || typeof raw !== "object") return;
+  const t = Number(raw.temperature ?? raw.temp ?? raw.t);
+  if (!Number.isFinite(t)) return;
+  const hum = raw.humidite ?? raw.humidity ?? raw.h;
+  const pt = { t, h: hum == null || !Number.isFinite(Number(hum)) ? null : Number(hum), ts: parseTs(raw.timestamp ?? raw.ts) };
+  if (isHistory) { s.hist.push(pt); if (s.hist.length > 288) s.hist.shift(); }
+  else s.cur = pt;
+  scheduleRender();
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function lineChart(pts, o) {
+  if (pts.length < 2) return h("div", { class: "empty", text: "Le graphique apparaîtra après quelques mesures." });
+  const W = 720, H = 210, L = 44, R = 12, T = 12, B = 26;
+  const t0 = pts[0].ts, t1 = pts[pts.length - 1].ts;
+  const X = ts => L + (t1 === t0 ? 0 : (ts - t0) / (t1 - t0)) * (W - L - R);
+  const Y = v => T + (o.hi - v) / (o.hi - o.lo) * (H - T - B);
+  const svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "chart", role: "img", "aria-label": o.label });
+  if (o.bandMax != null) {
+  const yTop = Y(o.bandMax), yBot = o.bandMin == null ? H - B : Y(o.bandMin);
+  svg.append(svgEl("rect", { class: "band", x: L, y: yTop, width: W - L - R, height: yBot - yTop }));
+  [o.bandMax, o.bandMin].filter(v => v != null).forEach(v => {
+    svg.append(svgEl("line", { class: "lim", x1: L, x2: W - R, y1: Y(v), y2: Y(v) }));
+    svg.append(svgEl("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, v + o.unit));
+  });
+  }
+  svg.append(svgEl("polyline", { class: "ln", points: pts.map(p => X(p.ts).toFixed(1) + "," + Y(p.v).toFixed(1)).join(" ") }));
+  pts.forEach(p => {
+    const lv = o.lvl(p.v);
+    if (lv !== "ok") svg.append(svgEl("circle", { class: lv === "crit" ? "dc" : "dw", cx: X(p.ts).toFixed(1), cy: Y(p.v).toFixed(1), r: 3.5 }));
+  });
+  const last = pts[pts.length - 1];
+  svg.append(svgEl("circle", { class: "dl", cx: X(last.ts).toFixed(1), cy: Y(last.v).toFixed(1), r: 5 }));
+  svg.append(svgEl("text", { x: L, y: H - 6 }, fmtTime(t0).slice(0, 5)));
+  svg.append(svgEl("text", { x: W - R, y: H - 6, "text-anchor": "end" }, fmtTime(t1).slice(0, 5)));
+  return svg;
+}
+
+/* Mesures d'un capteur (historique + valeur actuelle), pour la clé "t" ou "h" */
+function series(s, key) {
+  const all = s.hist.slice();
+  if (s.cur && (!all.length || all[all.length - 1].ts < s.cur.ts)) all.push(s.cur);
+  return all.filter(p => p[key] != null).map(p => ({ v: p[key], ts: p.ts }));
+}
+
+function tempChart(s) {
+  const z = zoneOf(s), pts = series(s, "t"), vals = pts.map(p => p.v);
+  return lineChart(pts, { lo: Math.min(z.min - 3, ...vals), hi: Math.max(z.max + 3, ...vals),
+    bandMin: z.min, bandMax: z.max, unit: "°", label: "Évolution de la température", lvl: v => levelOf(z, v) });
+}
+
+function humChart(s) {
+  const hm = humMaxOf(s), pts = series(s, "h"), vals = pts.map(p => p.v);
+  return lineChart(pts, { lo: Math.max(0, Math.min(...vals, hm ?? Infinity) - 10), hi: Math.min(100, Math.max(hm ?? 0, ...vals) + 8),
+    bandMin: null, bandMax: hm, unit: " %", label: "Évolution de l'humidité", lvl: v => hm != null && v > hm ? "warn" : "ok" });
+}
+
+function renderTemp() {
+  const list = Object.values(sensors);
+  const box = $("temp-list");
+  if (!list.length) {
+    box.replaceChildren(h("div", { class: "panel" }, h("div", { class: "empty", text: "Aucun capteur configuré (voir pharmaflow-config.js)." })));
+  } else {
+    const PILL = { ok: ["ok", "Conforme"], warn: ["warn", "Attention"], crit: ["out", "Critique"], offline: ["warn", "Hors ligne"], nodata: ["warn", "Aucune donnée"], wait: ["adj", "En attente…"] };
+    box.replaceChildren(...list.map(s => {
+      const e = sensorEval(s), z = e.z, cur = s.cur;
+      const pill = e.level === "ok" && e.humHigh ? ["warn", "Humidité élevée"] : PILL[e.level];
+      const hm = humMaxOf(s);
+      const hl = !cur || cur.h == null ? "wait" : e.level === "offline" ? "offline" : hm != null && cur.h > hm ? "warn" : "ok";
+      const items = concernedItems(s);
+      return h("div", { class: "panel" + (e.level === "crit" ? " crit" : e.level === "warn" ? " warn" : "") },
+        h("div", { class: "panel-h" }, h("h2", { text: (s.cfg.zone === "frigo" ? "❄️ " : "🌡️ ") + s.cfg.nom }), h("span", { class: "pill " + pill[0], text: pill[1] })),
+        h("div", { class: "temp-top" },
+          h("div", { class: "temp-big " + e.level }, h("span", { class: "tv", text: cur ? cur.t.toFixed(1) : "—" }), h("span", { class: "tu", text: " °C" })),
+          h("div", { class: "temp-big hum " + hl }, h("span", { class: "tv", text: cur && cur.h != null ? Math.round(cur.h) : "—" }), h("span", { class: "tu", text: " % HR" })),
+          h("div", null,
+            h("div", { class: "sub", text: "Température conseillée : " + z.min + " à " + z.max + " °C (" + z.nom.toLowerCase() + ")" }),
+            h("div", { class: "sub", text: hm != null ? "Humidité conseillée : " + hm + " % maximum" : "Humidité : alerte au-delà de " + (z.humMax !== undefined ? z.humMax : TEMP.humMax) + " %." }),
+            h("div", { class: "sub", text: cur ? "Dernière mesure : " + ago(cur.ts) : "Aucune mesure reçue" }))),
+        h("div", { class: "chart-title", text: "Température" }),
+        tempChart(s),
+        h("div", { class: "chart-title", text: "Humidité" }),
+        humChart(s),
+        h("div", { class: "chart-title", text: "Médicaments stockés dans cette zone" + (items.length ? " (" + items.length + ")" : "") }),
+        items.length
+          ? h("div", { class: "zone-prods" }, ...items.map(p => h("span", { class: "zp" }, p.nom, h("strong", { text: "× " + p.qty }))))
+          : h("div", { class: "sub", text: "Aucun médicament en stock dans cette zone." }));
+    }));
+  }
+  const noSensor = Object.values(stock).filter(p => p.qty > 0 && p.conservation === "frigo" &&
+    !list.some(s => s.cfg.zone === "frigo")).map(p => p.nom);
+  $("temp-note").hidden = !noSensor.length;
+  if (noSensor.length) $("temp-note").textContent = "⚠️ Produits à conserver au frais sans capteur dédié : " + noSensor.join(", ") + ".";
+}
+
+/* ----- Notifications e-mail : stock bas / rupture ----- */
+/* Les e-mails sont envoyés par un petit script Google Apps Script (voir le guide). Dans pharmaflow-config.js :
+   notifications: { url: "https://script.google.com/macros/s/.../exec", secret: "votre-mot-secret" } */
+const MAIL = Object.assign({ url: "https://script.google.com/macros/s/AKfycbxTgkowEmQcHSlACdjmCppm9LZNl0p-QyI7XrPGBEEUhhQP-PEpDWtiKXHGJO1rl5J6/exec", secret: "INVENTAIRE PHARMACIE AVEC DASHBOARD", actif: true, cooldownMin: 60 }, USER_CFG.notifications || {});
+const alertState = {};   // produit -> dernier niveau vu dans cette session
+const mailLog = [];      // derniers envois demandés (affichage dans l'onglet Alertes)
+let alertNodes = {};     // état mémorisé dans Firebase : produit -> { niveau, mailTs, ... }
+const slug = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "produit";
+const mailReady = () => !!(MAIL.actif && MAIL.url && MAIL.secret && db);
+
+function logMail(txt) {
+  mailLog.unshift({ ts: Date.now(), txt });
+  if (mailLog.length > 6) mailLog.pop();
+  if (currentTab === "alerts") renderMailPanel();
+}
+
+function postMail(payload) {
+  // text/plain évite la pré-vérification CORS ; la réponse du script n'est pas lisible depuis la page
+  return fetch(MAIL.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ secret: MAIL.secret }, payload)) });
+}
+
+function sendStockMail(p, niveau) {
+  logMail(p.nom + " : " + (niveau === "rupture" ? "rupture" : "stock bas") + ", envoi de l'e-mail demandé");
+  postMail({ type: "stock", produit: p.nom, niveau, qty: p.qty, seuil: p.seuil,
+    zone: zoneName(p.conservation || "ambiante"), par: user ? user.nom : "—" })
+    .catch(e => logMail("Échec de l'envoi pour " + p.nom + " : " + e.message));
+}
+
+/* Un seul e-mail par épisode de stock bas, même si plusieurs dashboards sont ouverts : Firebase départage (transaction) */
+function checkStockAlert(nom) {
+  if (!mailReady() || !ready) return;
+  const p = stock[nom];
+  if (!p || p.inconnu) return;
+  const niveau = statusOf(p);                      // "ok" | "bas" | "rupture"
+  if (alertState[nom] === niveau) return;
+  alertState[nom] = niveau;
+  let envoyer = false;
+  db.ref(CONFIG.alertPath + "/" + slug(nom)).transaction(cur => {
+    envoyer = false;
+    if (!cur && niveau === "ok") return;           // rien à mémoriser
+    if (cur && cur.niveau === niveau) return;      // déjà dans cet état
+    const now = Date.now();
+    if (niveau === "rupture") envoyer = true;      // une rupture est toujours signalée
+    else if (niveau === "bas") envoyer = !cur || (cur.niveau === "ok" && now - (cur.mailTs || 0) > MAIL.cooldownMin * 60000);
+    return { produit: nom, niveau, qty: p.qty, seuil: p.seuil, ts: now,
+      mailTs: envoyer ? now : (cur && cur.mailTs) || 0, par: user ? user.nom : "—" };
+  }).then(r => { if (r.committed && envoyer) sendStockMail(p, niveau); })
+    .catch(e => logMail("Alerte non enregistrée pour " + nom + " : " + e.message));
+}
+
+/* Après le chargement de l'historique : signale les stocks déjà bas qui ne l'ont pas encore été */
+function syncStockAlerts() { Object.keys(stock).forEach(checkStockAlert); }
+
+function sendTestMail() {
+  const msg = $("mail-msg");
+  msg.className = "mv-msg";
+  if (!MAIL.url || !MAIL.secret) { msg.className = "mv-msg err"; msg.textContent = "Notifications non configurées (voir pharmaflow-config.js)."; return; }
+  postMail({ type: "test", par: user ? user.nom : "—" })
+    .then(() => { msg.textContent = "✓ Demande envoyée : vérifiez les boîtes de réception (et les courriers indésirables)."; logMail("E-mail de test : envoi demandé"); })
+    .catch(e => { msg.className = "mv-msg err"; msg.textContent = "Envoi impossible : " + e.message; });
+}
+
+function renderMailPanel() {
+  const cfg = !!(MAIL.url && MAIL.secret), on = cfg && MAIL.actif;
+  const st = $("mail-state");
+  st.className = "pill " + (on ? "ok" : "warn");
+  st.textContent = on ? "Activées" : cfg ? "Désactivées" : "Non configurées";
+  const admin = !!(on && user && user.manuel);
+  $("mail-desc").textContent = on
+    ? "Chaque stock bas ou rupture envoie un e-mail à tous les destinataires, une seule fois par épisode. Le dashboard doit rester ouvert sur un poste pour détecter les alertes." +
+      (admin ? "" : " L'e-mail de test et le renvoi sont réservés au pharmacien responsable : connectez-vous avec ce compte pour les utiliser.")
+    : "Pour envoyer un e-mail à chaque stock bas, configurez « notifications » dans pharmaflow-config.js (voir le guide).";
+  $("mail-test").hidden = !admin;
+  $("mail-resend").hidden = !admin;
+
+  // Pour chaque produit sous son seuil : a-t-il déjà été signalé ?
+  const low = Object.values(stock).filter(p => !p.inconnu && statusOf(p) !== "ok").sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  $("mail-states").replaceChildren(...(low.length ? low.map(p => {
+    const n = alertNodes[slug(p.nom)];
+    const txt = !on ? "—" : !n ? "pas encore signalé" : n.mailTs ? "e-mail envoyé le " + fmtDate(n.mailTs) : "déjà signalé, sans nouvel e-mail";
+    return h("li", null,
+      h("span", null, h("strong", { text: p.nom }), " : " + (statusOf(p) === "rupture" ? "rupture" : "stock bas (" + p.qty + " / seuil " + p.seuil + ")")),
+      h("span", { class: "sub", text: txt }));
+  }) : [h("li", { class: "sub", text: "Aucun produit sous son seuil." })]));
+
+  $("mail-log").replaceChildren(...(mailLog.length
+    ? mailLog.map(l => h("li", null, h("span", { text: l.txt }), h("span", { class: "sub", text: fmtTime(l.ts) })))
+    : [h("li", { class: "sub", text: "Aucun e-mail demandé depuis l'ouverture de cette page." })]));
+}
+
+/* Renvoie un e-mail pour chaque produit actuellement sous son seuil (pharmacien responsable) */
+function resendAlerts() {
+  const msg = $("mail-msg");
+  msg.className = "mv-msg";
+  const low = Object.values(stock).filter(p => !p.inconnu && statusOf(p) !== "ok");
+  if (!mailReady()) { msg.className = "mv-msg err"; msg.textContent = "Notifications non configurées, ou dashboard hors ligne."; return; }
+  if (!low.length) { msg.textContent = "Aucun produit sous son seuil."; return; }
+  if (!confirm("Envoyer " + low.length + " e-mail(s) d'alerte à tous les destinataires ?")) return;
+  const now = Date.now();
+  low.forEach(p => {
+    const niveau = statusOf(p);
+    alertState[p.nom] = niveau;
+    db.ref(CONFIG.alertPath + "/" + slug(p.nom)).set({ produit: p.nom, niveau, qty: p.qty, seuil: p.seuil, ts: now, mailTs: now, par: user ? user.nom : "—" }).catch(() => {});
+    sendStockMail(p, niveau);
+  });
+  msg.textContent = "✓ " + low.length + " e-mail(s) demandé(s) : vérifiez les boîtes de réception.";
+}
+$("mail-resend").addEventListener("click", resendAlerts);
+$("mail-test").addEventListener("click", sendTestMail);
+
+/* ----- Alarme température : fenêtre, bandeau, sirène ----- */
+TEMP.alarme = Object.assign({ son: true, rappelMin: 5 }, TEMP_USER.alarme || {});   // rappelMin: 0 = pas de rappel
+const alarm = { ackAt: {}, open: false, test: false, sirenTimer: null, titleTimer: null };
+let soundOn = TEMP.alarme.son;
+try { if (localStorage.getItem("pharmaflow.son") === "off") soundOn = false; } catch (e) {}
+let audioCtx = null;
+const BASE_TITLE = document.title;
+
+function audio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) { audioCtx = null; }
+  return audioCtx;
+}
+// Les navigateurs n'autorisent le son qu'après un premier clic ou une touche dans la page
+["click", "keydown"].forEach(ev => document.addEventListener(ev, () => { if (!audioCtx) audio(); }, { once: true }));
+
+function siren() {
+  if (!soundOn) return;
+  const ctx = audio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    [880, 660, 880].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), at = t0 + i * 0.32;
+      o.type = "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(at); o.stop(at + 0.3);
+    });
+  } catch (e) {}
+}
+
+function updateMuteBtn() { $("alarm-mute").textContent = soundOn ? "🔔 Son activé" : "🔕 Son coupé"; }
+
+function renderAlarm(list) {
+  $("alarm-list").replaceChildren(...list.map(a => h("div", { class: "alarm-item" },
+    h("div", { class: "alarm-row" }, h("strong", { text: a.title }), h("span", { class: "alarm-val", text: a.value })),
+    h("div", { class: "sub", text: (a.sub ? a.sub + " · " : "") + a.msg }))));
+}
+
+function showAlarm(list) {
+  renderAlarm(list);
+  if (alarm.open) return;
+  alarm.open = true;
+  updateMuteBtn();
+  $("alarm-modal").hidden = false;
+  $("alarm-ack").focus();
+  siren();
+  alarm.sirenTimer = setInterval(siren, 3000);
+}
+
+function hideAlarm() {
+  if (!alarm.open) return;
+  alarm.open = false;
+  $("alarm-modal").hidden = true;
+  clearInterval(alarm.sirenTimer); alarm.sirenTimer = null;
+}
+
+function setTitleFlash(on) {
+  if (on && !alarm.titleTimer) {
+    let k = 0;
+    alarm.titleTimer = setInterval(() => { document.title = (k++ % 2) ? BASE_TITLE : "🚨 ALARME TEMPÉRATURE"; }, 1000);
+  } else if (!on && alarm.titleTimer) {
+    clearInterval(alarm.titleTimer); alarm.titleTimer = null; document.title = BASE_TITLE;
+  }
+}
+
+/* Appelée à chaque mise à jour : bandeau, couleur de l'en-tête, titre clignotant et fenêtre d'alarme */
+function updateAlarm(ta) {
+  if (alarm.test) return;
+  const shown = ta.filter(a => a.kind === "temp" || a.kind === "offline");
+  const crit = ta.filter(a => a.kind === "temp" && a.sev === 3);
+
+  const bar = $("alarm-bar");
+  bar.hidden = !shown.length;
+  if (shown.length) {
+    bar.className = "alarm-bar" + (crit.length ? " crit" : "");
+    const top = shown[0];
+    $("alarm-bar-text").textContent = top.icon + " " + top.title + " : " + top.value +
+      (shown.length > 1 ? "  ·  +" + (shown.length - 1) + " autre" + (shown.length > 2 ? "s" : "") : "");
+  }
+  $("topbar").classList.toggle("alarm", crit.length > 0);
+  setTitleFlash(crit.length > 0);
+
+  // Fenêtre d'alarme : alertes critiques non acquittées, ou rappel si la situation persiste
+  Object.keys(alarm.ackAt).forEach(k => { if (!crit.some(a => a.key === k)) delete alarm.ackAt[k]; });
+  const rappel = TEMP.alarme.rappelMin > 0 ? TEMP.alarme.rappelMin * 60000 : Infinity;
+  const due = crit.filter(a => !alarm.ackAt[a.key] || Date.now() - alarm.ackAt[a.key] > rappel);
+  if (due.length) showAlarm(crit);
+  else if (alarm.open) { if (crit.length) renderAlarm(crit); else hideAlarm(); }
+}
+
+function ackAlarm() {
+  if (alarm.test) { alarm.test = false; hideAlarm(); scheduleRender(); return; }
+  tempAlerts().filter(a => a.kind === "temp" && a.sev === 3).forEach(a => { alarm.ackAt[a.key] = Date.now(); });
+  hideAlarm();
+}
+
+function testAlarm() {
+  alarm.test = true;
+  showAlarm([{ title: "TEST : alarme de température", value: "12.0 °C", sub: "exercice",
+    msg: "Ceci est un test : aucune température réelle n'est critique." }]);
+}
+
+$("alarm-ack").addEventListener("click", ackAlarm);
+$("alarm-go").addEventListener("click", () => { ackAlarm(); showTab("temp"); });
+$("alarm-bar-go").addEventListener("click", () => showTab("temp"));
+$("alarm-test").addEventListener("click", testAlarm);
+$("alarm-mute").addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("pharmaflow.son", soundOn ? "on" : "off"); } catch (e) {}
+  updateMuteBtn();
+  if (soundOn) siren();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && alarm.open) ackAlarm(); });
+$("alarm-modal").addEventListener("keydown", e => {   // le focus reste dans la fenêtre d'alarme
+  if (e.key !== "Tab") return;
+  const f = [$("alarm-mute"), $("alarm-go"), $("alarm-ack")];
+  const i = f.indexOf(document.activeElement);
+  e.preventDefault();
+  f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+});
+updateMuteBtn();
+
+/* ----- Lots (FEFO) ----- */
+function renderLots() {
+  const body = $("lots-body");
+  const rows = [];
+  sortedItems().forEach(p => {
+    const first = fefoPick(p, Date.now());
+    p.lots.slice().sort(cmpLots).forEach(l => rows.push({ p, l, first: l === first }));
+  });
+  if (!rows.length) { body.replaceChildren(h("tr", null, h("td", { colspan: 6, class: "empty", text: "Aucun lot en stock pour le moment." }))); return; }
+  body.replaceChildren(...rows.map(({ p, l, first }) => {
+    const st = lotStatus(l), d = l.exp ? daysLeft(l.exp) : null;
+    const act = h("td", { style: "text-align:right" });
+    if (st === "expired" && can("sortie")) {
+      const b = h("button", { type: "button", class: "btn ghost sm", text: "Retirer", "aria-label": "Retirer le lot " + (l.lot || "sans numéro") + " de " + p.nom });
+      b.addEventListener("click", () => retirerLot(p, l));
+      act.append(b);
+    }
+    return h("tr", null,
+      h("td", null, h("strong", { text: p.nom })),
+      h("td", { text: l.lot || "—" }),
+      h("td", { text: l.exp ? fmtExp(l.exp) : "—" }),
+      h("td", { class: "num", text: l.qty }),
+      h("td", null,
+        h("span", { class: "pill " + (st === "expired" ? "out" : st === "soon" ? "warn" : "ok"),
+          text: st === "nodate" ? "Sans date" : st === "expired" ? "Périmé" : daysText(d) }),
+        first && st !== "expired" ? h("span", { class: "pill in first", text: "1er à sortir" }) : null),
+      act);
+  }));
+}
+
+async function retirerLot(p, l) {
+  if (!confirm("Retirer du stock les " + l.qty + " boîte(s) périmée(s) de « " + p.nom + " » (" + lotLabel(l) + ") ?")) return;
+  try {
+    await sendMovement({ produit: p.nom, quantite: l.qty, type: "sortie", lot: l.lot, exp: l.exp, motif: "Retrait périmé" });
+  } catch (e) { notify("Retrait impossible : " + e.message); }
+}
+
+/* Alertes de péremption et de non-respect du FEFO */
+function expiryAlerts() {
+  const out = [];
+  Object.values(stock).forEach(p => p.lots.forEach(l => {
+    if (!l.exp || l.qty <= 0) return;
+    const d = daysLeft(l.exp), st = lotStatus(l);
+    const boites = l.qty + " boîte" + (l.qty > 1 ? "s" : "");
+    if (st === "expired") {
+      out.push({ sev: 3, icon: "⛔", title: "Lot périmé : " + p.nom, value: boites, sub: lotLabel(l),
+        msg: "Périmé depuis " + Math.abs(d) + " jour" + (Math.abs(d) > 1 ? "s" : "") + ". À isoler et à retirer du stock (onglet Stock, bouton Retirer) : ne pas dispenser." });
+    } else if (st === "soon") {
+      out.push({ sev: 2, icon: "⏳", title: "Expire bientôt : " + p.nom, value: daysText(d), sub: lotLabel(l) + " · " + boites,
+        msg: "À sortir en priorité (FEFO) avant les lots qui expirent plus tard." });
+    }
+  }));
+  movements.filter(m => m.fefoKo && Date.now() - m.ts < 864e5).slice(-5).reverse().forEach(m => out.push({
+    sev: 2, icon: "🧭", title: "FEFO non respecté : " + m.nom, value: fmtTime(m.ts), sub: "lot pris : " + (m.fefoKo.pris.lot || "—"),
+    msg: "Le lot « " + lotLabel(m.fefoKo.pris) + " » est sorti alors que « " + lotLabel(m.fefoKo.attendu) + " » expire avant. Placez les boîtes les plus proches de l'expiration devant." }));
+  return out.sort((a, b) => b.sev - a.sev);
+}
+
+function updateExpKpi() {
+  let boxes = 0, value = 0, soon = 0;
+  Object.values(stock).forEach(p => p.lots.forEach(l => {
+    const st = lotStatus(l);
+    if (st === "expired") { boxes += l.qty; value += l.qty * p.prix; } else if (st === "soon") soon += l.qty;
+  }));
+  $("k-exp").textContent = fmtNum(boxes);
+  $("k-exp-desc").textContent = boxes ? "Valeur perdue : " + value.toFixed(2) + " DT"
+    : soon ? soon + " boîte" + (soon > 1 ? "s" : "") + " expire" + (soon > 1 ? "nt" : "") + " sous " + FEFO.alerteJours + " j" : "Aucun lot périmé";
+  $("kpi-exp").classList.toggle("warn", boxes > 0);
+  $("kpi-exp").classList.toggle("amber", !boxes && soon > 0);
+}
+
+/* ----- Alertes ----- */
+function alertEl(a) {
+  return h("div", { class: "alert-item" + (a.sev === 3 ? " rupture" : "") + (a.kind === "temp" && a.sev === 3 ? " pulse" : "") },
+    h("div", { class: "alert-ic", text: a.icon }),
+    h("div", { class: "alert-body" }, h("strong", { text: a.title }), h("div", { class: "sub", text: a.msg })),
+    h("div", { class: "alert-q stack" }, h("strong", { text: a.value }), a.sub ? h("em", { text: a.sub }) : null));
+}
+
+function renderAlerts(items) {
+  const special = tempAlerts().concat(expiryAlerts()).sort((a, b) => b.sev - a.sev);   // température, péremption, FEFO
+  const al = items.filter(p => p.qty <= p.seuil).sort((a, b) => a.qty - b.qty);
+  const total = special.length + al.length;
+  $("alerts-sub").textContent = total ? total + " à traiter" : "";
+  const box = $("alerts-list");
+  if (!total) { box.replaceChildren(h("div", { class: "empty", text: "✅ Aucune alerte : stock, température et dates d'expiration sont en ordre." })); return; }
+  const stockItems = al.map(p => {
+    const rupture = p.qty === 0;
+    const msg = p.inconnu ? "Badge non associé : ajoutez son identifiant au catalogue pour lui donner un nom, un prix et un seuil."
+      : rupture ? "Rupture de stock : réapprovisionner en priorité."
+      : "Stock sous le seuil minimum : prévoir un réapprovisionnement.";
+    return h("div", { class: "alert-item" + (rupture ? " rupture" : "") },
+      h("div", { class: "alert-ic", text: rupture ? "⛔" : "⚠️" }),
+      h("div", { class: "alert-body" }, h("strong", { text: p.nom }), h("div", { class: "sub", text: msg })),
+      h("div", { class: "alert-q" }, h("strong", { text: p.qty }), h("em", { text: " / seuil " + p.seuil })));
+  });
+  box.replaceChildren(...special.map(alertEl), ...stockItems);
+}
+
+/* ----- Journal ----- */
+const statusText = m => m.motif === "Retrait périmé" ? "retrait périmé" : m.fefoKo ? "FEFO non respecté" : m.perime ? "lot périmé"
+  : m.motif ? "ajustement" : m.vide ? "stock déjà à 0" : m.unknown ? "à associer" : m.corrige ? "mode corrigé" : "validé";
+const statusClass = m => m.motif ? "adj" : m.perime ? "out" : (m.fefoKo || m.vide || m.unknown || m.corrige) ? "warn" : "ok";
+
+function journalRows() {
+  const t = $("j-type").value, q = $("j-q").value.trim().toLowerCase();
+  return movements.filter(m => {
+    if (t === "entree" && m.sortie) return false;
+    if (t === "sortie" && !m.sortie) return false;
+    if (q && !(m.nom + " " + m.tag + " " + m.acteur + " " + m.id).toLowerCase().includes(q)) return false;
+    return true;
+  }).reverse();
+}
+
+function renderJournal() {
+  const all = journalRows();
+  const rows = all.slice(0, CONFIG.journalMax);
+  $("j-count").textContent = all.length + " mouvement" + (all.length > 1 ? "s" : "") +
+    (all.length > rows.length ? " (les " + rows.length + " plus récents affichés)" : "");
+  const body = $("journal-body");
+  if (!rows.length) { body.replaceChildren(h("tr", null, h("td", { colspan: 8, class: "empty", text: "Aucun mouvement à afficher." }))); return; }
+  body.replaceChildren(...rows.map(m => h("tr", null,
+    h("td", { class: "mono", text: m.id }),
+    h("td", { text: fmtDate(m.ts) }),
+    h("td", null, h("strong", { text: m.nom }), m.tag && m.tag !== "MANUEL" ? h("div", { class: "mono", text: m.tag }) : null),
+    h("td", { text: allocText(m) || "—" }),
+    h("td", null, h("span", { class: "pill " + (m.sortie ? "out" : "in"), text: m.sortie ? "sortie" : "entrée" })),
+    h("td", { class: "num", text: m.qty }),
+    h("td", { text: m.acteur }),
+    h("td", null, h("span", { class: "pill " + statusClass(m), text: statusText(m) })))));
+}
+
+function exportCsv() {
+  const esc = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const lines = [["ID", "Date", "Produit", "Lot", "Type", "Quantité", "Acteur", "Badge", "Statut"].map(esc).join(";")];
+  journalRows().forEach(m => lines.push([m.id, new Date(m.ts).toLocaleString("fr-FR"), m.nom, allocText(m), m.sortie ? "sortie" : "entrée", m.qty, m.acteur, m.tag, statusText(m)].map(esc).join(";")));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "journal-pharmaflow-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ============================================================
+   5) ONGLETS
+   ============================================================ */
+const TABS = ["dashboard", "scan", "stock", "temp", "alerts", "journal", "help"];
+
+function showTab(t, push) {
+  if (!TABS.includes(t)) t = "dashboard";
+  currentTab = t;
+  TABS.forEach(id => {
+    $("tab-" + id).classList.toggle("on", id === t);
+    $("tab-" + id).setAttribute("aria-selected", id === t);
+    $("panel-" + id).hidden = id !== t;
+  });
+  if (push !== false) { try { history.replaceState(null, "", "#" + t); } catch (e) {} }
+  render();
+}
+
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$("mode-pill").addEventListener("click", () => showTab("scan"));
+$("tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const i = TABS.indexOf(currentTab);
+  const n = TABS[(i + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length];
+  showTab(n); $("tab-" + n).focus();
+});
+$("stock-q").addEventListener("input", () => render());
+$("j-type").addEventListener("change", () => render());
+$("j-q").addEventListener("input", () => render());
+$("j-export").addEventListener("click", exportCsv);
+
+$("mv-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!user || !user.manuel) return;   // réservé au pharmacien responsable
+  const msg = $("mv-msg");
+  const produit = $("mv-prod").value;
+  const qty = Math.max(1, Math.floor(Number($("mv-qty").value)) || 1);
+  const type = $("mv-type").value;
+  msg.className = "mv-msg";
+  if (!produit) { msg.className = "mv-msg err"; msg.textContent = "Choisissez un produit."; return; }
+  if (!can(type)) { msg.className = "mv-msg err"; msg.textContent = "Votre rôle ne permet pas ce type de mouvement."; return; }
+  const data = { produit, quantite: qty, type };
+  if (type === "entree") {
+    const exp = $("mv-exp").value ? normExp($("mv-exp").value) : null;
+    if ($("mv-exp").value && !exp) { msg.className = "mv-msg err"; msg.textContent = "Date d'expiration invalide."; return; }
+    data.lot = $("mv-lot").value.trim();
+    if (exp) data.exp = exp;
+  }
+  try {
+    await sendMovement(data);
+    msg.textContent = "✓ " + (type === "sortie" ? "Sortie" : "Entrée") + " de " + qty + " × " + produit + " enregistrée.";
+    $("mv-qty").value = 1; $("mv-lot").value = ""; $("mv-exp").value = "";
+  } catch (err) {
+    msg.className = "mv-msg err";
+    msg.textContent = "Enregistrement impossible : " + err.message;
+  }
+});
+
+/* ============================================================
+   6) MODE DE SCAN (entrée / sortie) et droits
+   ============================================================ */
+function setMode(m, fromRemote) {
+  if (!fromRemote && !can(m)) return;
+  mode = m;
+  $("m-entree").classList.toggle("on", m === "entree");
+  $("m-sortie").classList.toggle("on", m === "sortie");
+  $("m-entree").setAttribute("aria-pressed", m === "entree");
+  $("m-sortie").setAttribute("aria-pressed", m === "sortie");
+  $("mode-help").textContent = m === "entree"
+    ? "Mode entrée : chaque badge scanné ajoute +1 au stock."
+    : "Mode sortie : chaque badge scanné retire 1 du stock.";
+  const pill = $("mode-pill");
+  pill.className = "modepill " + (m === "entree" ? "in" : "out");
+  pill.textContent = m === "entree" ? "● Mode entrée" : "● Mode sortie";
+  $("recv-panel").hidden = m !== "entree";
+  if (!fromRemote && db) {
+    db.ref(CONFIG.modePath).set(m).catch(e => {
+      $("mode-help").textContent += " (mode non synchronisé avec Firebase : " + e.message + ")";
+    });
+  }
+}
+$("m-entree").addEventListener("click", () => setMode("entree"));
+$("m-sortie").addEventListener("click", () => setMode("sortie"));
+
+function syncMvType() { $("mv-lotrow").hidden = $("mv-type").value !== "entree"; }
+$("mv-type").addEventListener("change", syncMvType);
+
+function updateRecv() {
+  recv.lot = $("recv-lot").value; recv.exp = $("recv-exp").value;
+  try { localStorage.setItem("pharmaflow.recv", JSON.stringify(recv)); } catch (e) {}
+  const exp = normExp(recv.exp), lot = recv.lot.trim();
+  $("recv-help").className = "mode-help" + (exp ? "" : " warn");
+  $("recv-help").textContent = exp
+    ? "✓ Les prochains badges entrent dans le lot " + (lot || "sans numéro") + ", expiration " + fmtExp(exp) + "."
+    : "⚠️ Sans date d'expiration, ces boîtes ne pourront pas être sorties en FEFO. Renseignez-la avant de scanner.";
+}
+$("recv-lot").value = recv.lot || ""; $("recv-exp").value = recv.exp || "";
+$("recv-lot").addEventListener("input", updateRecv);
+$("recv-exp").addEventListener("input", updateRecv);
+updateRecv();
+
+function applyRights() {
+  $("manual-panel").hidden = !user.manuel;   // mouvement manuel : pharmacien responsable uniquement
+  $("m-entree").disabled = !can("entree");
+  $("m-sortie").disabled = !can("sortie");
+  Array.from($("mv-type").options).forEach(o => { o.disabled = !can(o.value); });
+  if (user.droits.length && !can($("mv-type").value)) $("mv-type").value = user.droits[0];
+  syncMvType();
+  $("mv-submit").disabled = !user.droits.length;
+  if (!user.droits.length) {
+    $("mode-help").textContent = "Compte en consultation seule : vous ne pouvez pas changer le mode de scan.";
+  } else if (!can(mode)) {
+    setMode(user.droits[0]);             // le mode courant n'est pas autorisé pour ce rôle
+  } else {
+    setMode(mode, true);
+  }
+}
+
+function setConn(state, text) {
+  $("conn").className = "conn " + state;
+  $("conn-text").textContent = text;
+}
+
+/* ============================================================
+   7) DONNÉES : écoute Firebase (ou simulation en mode démo)
+   ============================================================ */
+const configured = !CONFIG.firebase.apiKey.startsWith("VOTRE");
+const listeners = [];
+let demoTimer = null, demoSensorTimer = null, tickTimer = null;
+
+function listen(ref, ev, cb, errCb) {
+  ref.on(ev, cb, errCb);
+  listeners.push([ref, ev, cb]);
+}
+
+function startData() {
+  tickTimer = setInterval(scheduleRender, 30000);   // réévalue les alertes (capteur hors ligne, durée…)
+  if (configured) {
+    listen(db.ref(".info/connected"), "value", s =>
+      s.val() ? setConn("online", "En ligne") : setConn("offline", "Hors ligne"));
+
+    listen(db.ref(CONFIG.modePath), "value", s => {
+      if (s.val() === "entree" || s.val() === "sortie") setMode(s.val(), true);
+    }, () => {});
+
+    const ref = db.ref(CONFIG.path);
+    // child_added : rejoue l'historique, puis reçoit chaque nouvelle lecture en direct
+    listen(ref, "child_added", snap => handleReading(snap.val(), snap.key),
+      err => { setConn("offline", "Erreur"); showError(err.message); });
+    ref.once("value").then(() => { ready = true; syncStockAlerts(); }).catch(() => {});
+
+    // État des alertes e-mail (pour expliquer, dans l'onglet Alertes, ce qui a déjà été signalé)
+    listen(db.ref(CONFIG.alertPath), "value", snap => {
+      alertNodes = snap.val() || {};
+      if (currentTab === "alerts") renderMailPanel();
+    }, () => {});
+
+    // Capteurs de température
+    Object.values(sensors).forEach(s => {
+      const base = db.ref(TEMP.basePath + "/" + s.cfg.id);
+      listen(base.child("Actuel"), "value", snap => {
+        s.loaded = true; s.error = "";
+        if (snap.exists()) handleSensor(s.cfg.id, snap.val(), false); else scheduleRender();
+      }, err => { s.loaded = true; s.error = err.message; scheduleRender(); });
+      listen(base.child("Historique").limitToLast(144), "child_added", snap => handleSensor(s.cfg.id, snap.val(), true), () => {});
+    });
+  } else {
+    setConn("demo", "Mode démo");
+    notify("⚠️ Firebase n'est pas configuré : connexion locale et lectures fictives. Renseignez-le dans pharmaflow-config.js pour utiliser vos vraies données.");
+    ready = true;
+    // Lots fictifs (dont un qui expire bientôt) pour montrer le FEFO
+    Object.keys(CATALOG).forEach((tag, i) => {
+      [[20, 4], [150, 6], [420, 5]].forEach(([jours, q], j) => {
+        const d = new Date(Date.now() + jours * 864e5);
+        handleReading({ tag, type: "entree", quantite: q, lot: "L" + (24 + i) + String.fromCharCode(65 + j),
+          exp: d.getFullYear() + "-" + pad(d.getMonth() + 1), timestamp: Date.now() - (10 - j) * 60000 });
+      });
+    });
+    const tags = Object.keys(CATALOG);
+    demoTimer = setInterval(() => {
+      handleReading({ tag: tags[Math.floor(Math.random() * tags.length)], timestamp: Date.now() });
+    }, 2500);
+
+    // Capteur fictif : la température oscille pour montrer les alertes
+    let n = 0;
+    const tick = () => {
+      n++;
+      Object.values(sensors).forEach(s => {
+        const base = s.cfg.zone === "frigo" ? 5 + 3.5 * Math.sin(n / 6) : 23 + 6 * Math.sin(n / 6);
+        const pt = { temperature: +base.toFixed(1), humidite: 48 + Math.round(8 * Math.sin(n / 5)), timestamp: Date.now() };
+        s.loaded = true;
+        handleSensor(s.cfg.id, pt, false);
+        if (n % 2 === 0) handleSensor(s.cfg.id, pt, true);
+      });
+    };
+    tick();
+    demoSensorTimer = setInterval(tick, 3000);
+  }
+}
+
+function stopData() {
+  listeners.forEach(([r, ev, cb]) => r.off(ev, cb));
+  listeners.length = 0;
+  clearInterval(demoTimer); demoTimer = null;
+  clearInterval(demoSensorTimer); demoSensorTimer = null;
+  clearInterval(tickTimer); tickTimer = null;
+}
+
+function resetState() {
+  Object.keys(stock).forEach(k => delete stock[k]);
+  Object.keys(lastSeen).forEach(k => delete lastSeen[k]);
+  movements.length = 0;
+  Object.values(sensors).forEach(s => { s.cur = null; s.hist = []; s.loaded = false; s.error = ""; });
+  lastRead = null; ready = false; alarm.ackAt = {}; alarm.test = false;
+  Object.keys(alertState).forEach(k => delete alertState[k]); mailLog.length = 0; alertNodes = {};
+  $("feed").replaceChildren(h("p", { class: "empty", text: "Aucune lecture pour le moment." }));
+  resetHero();
+  clearNotice();
+  setConn("", "Connexion…");
+  render();
+}
+
+/* ============================================================
+   8) AUTHENTIFICATION
+   ============================================================ */
+const toEmail = id => id.includes("@") ? id : id + "@" + CONFIG.auth.emailDomain;
+const userFromId = id => USERS[id]
+  ? { id, nom: USERS[id].nom, role: USERS[id].role, droits: USERS[id].droits, manuel: USERS[id].manuel === true }
+  : { id, nom: id, role: "Utilisateur", droits: [], manuel: false };   // compte inconnu : consultation seule
+
+function loginError(msg) { $("l-err").textContent = msg || ""; }
+function setBusy(b) {
+  $("l-submit").disabled = b;
+  $("l-submit").textContent = b ? "Connexion…" : "🔐 Se connecter";
+}
+
+function authMessage(err) {
+  switch (err && err.code) {
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/invalid-email":          return "Identifiant ou mot de passe incorrect.";
+    case "auth/too-many-requests":      return "Trop de tentatives. Réessayez dans quelques minutes.";
+    case "auth/network-request-failed": return "Connexion impossible : vérifiez votre accès internet.";
+    case "auth/operation-not-allowed":  return "La connexion par e-mail/mot de passe n'est pas activée dans Firebase.";
+    case "auth/user-disabled":          return "Ce compte est désactivé.";
+    default: return "Connexion impossible" + (err && err.message ? " : " + err.message : ".");
+  }
+}
+
+function showLogin() {
+  stopData();
+  resetState();
+  user = null;
+  $("app").hidden = true;
+  $("login").hidden = false;
+  $("l-pwd").value = "";
+  $("l-show").checked = false;
+  $("l-pwd").type = "password";
+  setBusy(false);
+  $("l-id").focus();
+}
+
+function enterApp(u) {
+  if (user && user.id === u.id) return;
+  stopData();
+  resetState();
+  user = u;
+  $("who").textContent = "👤 " + u.nom + " · " + u.role;
+  $("login").hidden = true;
+  $("app").hidden = false;
+  $("l-pwd").value = "";
+  loginError("");
+  applyRights();
+  const hashTab = location.hash.slice(1);
+  showTab(TABS.includes(hashTab) ? hashTab : "dashboard", false);
+  startData();
+}
+
+async function logout() {
+  if (configured && auth) { try { await auth.signOut(); } catch (e) {} }
+  showLogin();
+}
+
+$("logout").addEventListener("click", logout);
+$("l-show").addEventListener("change", e => { $("l-pwd").type = e.target.checked ? "text" : "password"; });
+
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = $("l-id").value.trim().toLowerCase();
+  const pwd = $("l-pwd").value;
+  if (!id || !pwd) return loginError("Saisissez votre identifiant et votre mot de passe.");
+  loginError(""); setBusy(true);
+  try {
+    if (configured) {
+      await auth.signInWithEmailAndPassword(toEmail(id), pwd);   // onAuthStateChanged prend ensuite le relais
+    } else {
+      if (!USERS[id] || USERS[id].mdp !== pwd) throw { code: "auth/invalid-credential" };
+      enterApp(userFromId(id));
+    }
+  } catch (err) {
+    loginError(authMessage(err));
+  } finally {
+    setBusy(false);
+  }
+});
+
+// Profils de démonstration
+if (CONFIG.auth.showDemoProfiles) {
+  $("demo").hidden = false;
+  Object.entries(USERS).forEach(([id, u]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = u.chip || id;
+    b.addEventListener("click", () => { $("l-id").value = id; $("l-pwd").value = u.mdp || ""; $("l-submit").focus(); });
+    $("chips").append(b);
+  });
+}
+
+// Tableau « Droits par rôle » de l'onglet Aide
+$("help-roles").replaceChildren(...Object.values(USERS).map(u =>
+  h("tr", null, h("td", null, h("strong", { text: u.role })),
+    h("td", { text: u.droits.length ? u.droits.map(d => d === "entree" ? "entrée" : "sortie").join(" et ") : "consultation seule" }),
+    h("td", { text: u.manuel ? "oui" : "non" }))));
+
+// Plages de référence (onglet Température)
+$("temp-ref").replaceChildren(
+  ...Object.values(TEMP.zones).map(z => h("li", null, h("strong", { text: z.nom + " : " }),
+    document.createTextNode(z.min + " à " + z.max + " °C. Alerte critique sous " + z.critMin + " °C ou au-dessus de " + z.critMax + " °C. " +
+      ((z.humMax !== undefined ? z.humMax : TEMP.humMax) == null ? "Humidité non surveillée." : "Humidité : alerte au-delà de " + (z.humMax !== undefined ? z.humMax : TEMP.humMax) + " %.")))),
+  h("li", { text: "Ces plages sont indicatives : la notice de chaque médicament fait foi (certains acceptent jusqu'à 30 °C)." }));
+
+// Personnalisation de l'écran de connexion
+if (CONFIG.auth.avatar) $("avatar").src = CONFIG.auth.avatar;
+if (CONFIG.auth.background) $("login").style.setProperty("--login-bg", "url('" + CONFIG.auth.background + "')");
+
+/* ============================================================
+   9) DÉMARRAGE
+   ============================================================ */
+buildTempKpis();
+setMode("entree", true);
+if (configured) {
+  try {
+    firebase.initializeApp(CONFIG.firebase);
+    auth = firebase.auth();
+    db = firebase.database();
+    // La session se termine à la fermeture de l'onglet (poste partagé en pharmacie)
+    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {}).then(() => {
+      auth.onAuthStateChanged(fb => {
+        if (fb) enterApp(userFromId((fb.email || "").split("@")[0].toLowerCase()));
+        else showLogin();
+      });
+    });
+  } catch (e) {
+    loginError("Erreur Firebase : " + e.message);
+  }
+} else {
+  $("l-note").hidden = false;
+  $("l-note").textContent = "Mode démo local : Firebase n'est pas configuré.";
+}
+$("l-id").focus();
+</script>
+</body>
+</html>
